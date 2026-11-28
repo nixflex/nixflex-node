@@ -1,3 +1,7 @@
+# 0.11.1 — 2026-11-28
+
+- Docs: README points AI assistants to the Nixflex AI rules; contact email dev@nixflex.com
+
 # K9 — 2026-11-11 (same unpublished candidate versions)
 
 - Added voice campaign deletion to Node, Python sync/async, CLI and the confirmed MCP delete_campaign tool (97 tools total).
