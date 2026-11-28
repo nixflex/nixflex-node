@@ -24,10 +24,10 @@ See KNOWLEDGE.md and TEAM-INTEGRATIONS.md for defaults, limits, errors and repla
 | client.calls | get(callId: string, opts?: RequestOptions): Promise<Call> |
 | client.calls | delete(callId: string, opts?: RequestOptions): Promise<CallDeleteResponse> |
 | client.calls | deleteAll(opts?: RequestOptions): Promise<CallDeleteAllResponse> |
-| client.campaigns | cancel(id: string, opts?: RequestOptions): Promise<C5.CampaignCancelResponse> |
-| client.campaigns | consent(id: string, params: C5.CampaignConsentParams, opts?: RequestOptions): Promise<C5.CampaignConsentResponse> |
-| client.campaigns | resume(id: string, opts?: RequestOptions): Promise<C5.CampaignResumeResponse> |
-| client.campaigns | list(params: C5.CampaignListQuery = {}, opts?: RequestOptions): Promise<C5.CampaignListResponse> |
+| client.campaigns | cancel(id: string, opts?: RequestOptions): Promise<CampaignCancelResponse> |
+| client.campaigns | consent(id: string, params: CampaignConsentParams, opts?: RequestOptions): Promise<CampaignConsentResponse> |
+| client.campaigns | resume(id: string, opts?: RequestOptions): Promise<CampaignResumeResponse> |
+| client.campaigns | list(params: CampaignListQuery = {}, opts?: RequestOptions): Promise<CampaignListResponse> |
 | client.campaigns | create(params: BatchCampaignParams, opts?: RequestOptions): Promise<BatchCreateResponse> |
 | client.campaigns | launch(campaignId: string, opts?: RequestOptions): Promise<BatchLaunchResponse> |
 | client.contacts | preview(params: C.ContactPreviewParams, opts?: RequestOptions): Promise<C.ContactPreviewResponse> |
@@ -119,10 +119,10 @@ See KNOWLEDGE.md and TEAM-INTEGRATIONS.md for defaults, limits, errors and repla
 | client.phoneNumbers | delete(phoneNumber: string, opts?: RequestOptions): Promise<PhoneNumberDeleteResponse> |
 | client.phoneNumbers | setWebCalls(phoneNumber: string, enabled: boolean, opts?: RequestOptions): Promise<WebCallsToggleResponse> |
 | client.phoneNumbers | getWebCalls(phoneNumber: string, opts?: RequestOptions): Promise<WebCallsToggleResponse> |
-| client.sms.campaigns | cancel(id: string, opts?: RequestOptions): Promise<C5.CampaignCancelResponse> |
-| client.sms.campaigns | consent(id: string, params: C5.CampaignConsentParams, opts?: RequestOptions): Promise<C5.CampaignConsentResponse> |
-| client.sms.campaigns | resume(id: string, opts?: RequestOptions): Promise<C5.CampaignResumeResponse> |
-| client.sms.campaigns | update(id: string, params: C5.SmsCampaignUpdateParams, opts?: RequestOptions): Promise<C5.SmsCampaignUpdateResponse> |
+| client.sms.campaigns | cancel(id: string, opts?: RequestOptions): Promise<CampaignCancelResponse> |
+| client.sms.campaigns | consent(id: string, params: CampaignConsentParams, opts?: RequestOptions): Promise<CampaignConsentResponse> |
+| client.sms.campaigns | resume(id: string, opts?: RequestOptions): Promise<CampaignResumeResponse> |
+| client.sms.campaigns | update(id: string, params: SmsCampaignUpdateParams, opts?: RequestOptions): Promise<SmsCampaignUpdateResponse> |
 | client.sms.campaigns | create(params: SmsCampaignCreateParams, opts?: RequestOptions): Promise<SmsCampaignCreateResponse> |
 | client.sms.campaigns | launch(campaignId: string, opts?: RequestOptions): Promise<SmsCampaignLaunchResponse> |
 | client.sms.campaigns | list(params: { status?: string; limit?: number; before?: string } = {}, opts?: RequestOptions): Promise<SmsCampaignListResponse> |
@@ -141,7 +141,7 @@ See KNOWLEDGE.md and TEAM-INTEGRATIONS.md for defaults, limits, errors and repla
 | Nixflex | static createKey({name?,email?}, baseUrl?) â€” unauthenticated; returns a new secret once. Store privately. |
 | module | verifyWebhookSignature(rawBody, header, signingSecret, options?) â€” verify raw bytes before trusting a webhook. |
 
-## K6 per-number additions
+## Calendar and number features
 
 | HTTP operation (number is URL-encoded E.164) | Node / CLI command | Python sync + async | MCP |
 | --- | --- | --- | --- |
@@ -153,7 +153,7 @@ See KNOWLEDGE.md and TEAM-INTEGRATIONS.md for defaults, limits, errors and repla
 
 See NUMBER-FEATURES.md for exact input/output and errors.
 
-## K7 call results and requests
+## Call results and requests
 
 | Operation | Node | CLI | Python sync / async | MCP |
 | --- | --- | --- | --- | --- |
@@ -162,15 +162,15 @@ See NUMBER-FEATURES.md for exact input/output and errors.
 | GET /v1/calls/outbound/requests/{request_id} | calls.outboundRequest(uuid) | calls outboundRequest UUID | calls.outbound_request(uuid) | get_outbound_call_request |
 | Local preparation, no API request | calls.prepare(params), prepareOutboundCall(params) | calls prepare --output prepared.json | calls.prepare(**params), prepare_outbound_call(params) | create_call with safe_retry:true and no request_id |
 
-The two GET routes are new coverage. POST already existed; request_id extends it. Preparation is local, not another API endpoint. At K7, MCP registered 96 tools (94 prior plus two reads); only create_call gained optional inputs/guidance. Those historical contracts were pinned to K6. K9 now registers 97 tools; only its two B57 delete handlers/descriptions change alongside the new voice-delete tool. Public-scope exclusions remain unchanged.
+Use the two GET routes to read the booking result or look up an outbound request. Preparing a UUID locally sends no API request.
 
 See CALL-REQUESTS.md for exact fields, typed errors, unchanged no-ID behavior and CLI/MCP confirmation rules.
 
-## K9 B57 deletion
+## Deleting calls and campaigns
 
 | Resource | Signature |
 |---|---|
 | client.campaigns | delete(id: string, opts?: RequestOptions): Promise<CampaignDeleteResponse> |
 | client.sms.campaigns | delete(id: string, opts?: RequestOptions): Promise<CampaignDeleteResponse> |
 
-See [B57-DELETES.md](B57-DELETES.md) for the three receipts, queued 503, permissions, uncertainty and unchanged bulk guard.
+See [DELETING-CONTENT.md](DELETING-CONTENT.md) for the three receipts, queued 503, permissions, uncertainty and unchanged bulk guard.

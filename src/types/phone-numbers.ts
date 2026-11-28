@@ -20,7 +20,7 @@ export interface PhoneNumberImportParams {
   telnyx_api_key?: string;
   /** Your TeXML Application ID. Telnyx import. */
   telnyx_connection_id?: string;
-  /** Optional Telnyx signature public-key candidate; saving does not verify it. */
+  /** Optional Telnyx signature public key; saving does not verify it. */
   telnyx_public_key?: string;
   /** Per-number prompt override, max 8000 chars. */
   custom_prompt?: string | null;
@@ -118,7 +118,7 @@ export interface PhoneNumberUpdateParams {
   web_agent_enabled?: boolean;
   /** Website visitors may use all enabled custom functions. Default OFF. */
   web_functions_enabled?: boolean;
-  /** Telnyx webhook public-key candidate; saving it does not verify it. */
+  /** Telnyx webhook public key; saving it does not verify it. */
   telnyx_public_key?: string;
   require_booking_confirmation?: boolean | null;
   /** Business profile layered on the agent prompt for CALLS only. Max 8000. null clears. */

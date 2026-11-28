@@ -1,6 +1,6 @@
-# Agent contract — feature-branch example (not a published package)
+# Agent fields and updates
 
-Use a staging client configured with your secret in memory. This creates a new unbound
+Use a client configured with your secret in memory. This creates a new unbound
 agent; it does not make a call or send a message. Do not run against a real live agent.
 
 ```ts
@@ -16,7 +16,7 @@ console.log(saved.temperature, saved.incall_sms_enabled, saved.voicemail_message
 console.log(await client.agents.delete(agent.agent_id)); // {message:'Agent deleted'} = soft disable
 ```
 
-CLI (after configuring a staging base URL/key; no secret on the command line):
+CLI (after configuring your API origin and key; no secret on the command line):
 
 ```powershell
 nixflex agents create --name 'Contract check' --prompt 'Help the caller.' --set temperature=0 --set response_eagerness=0 --set incall_sms_enabled=true --set post_call_sms_enabled=true --set 'post_call_sms_template=Thanks for calling.' --set voicemail_leave_enabled=true --set 'voicemail_message=Please call us back.' --json

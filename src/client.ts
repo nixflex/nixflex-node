@@ -1,7 +1,7 @@
 // ============================================
 // src/client.ts
 // The core HTTP client every resource uses. Industry-standard behaviours:
-//  - Bearer auth (key_id:key_secret - the documented Nixflex scheme)
+//  - Bearer auth (complete API key copied from the dashboard)
 //  - Per-request timeout (default 30s) via AbortController
 //  - Only GET reads retry, with bounded backoff. Changes never retry,
 //    including DELETE, 429, network failures and lost/malformed replies.
@@ -18,7 +18,7 @@ import {
 } from './errors.js';
 
 export interface NixflexClientOptions {
-  /** Your full API key: "nxf_xxx:nxfs_xxx" (key_id:key_secret). */
+  /** Your whole API key, copied from the dashboard. */
   apiKey: string;
   /** Override the API base URL (testing/staging). Default: https://api.nixflex.com */
   baseUrl?: string;
@@ -71,7 +71,7 @@ export class HttpClient {
   constructor(opts: NixflexClientOptions) {
     if (!opts || typeof opts.apiKey !== 'string' || !opts.apiKey.includes(':')) {
       throw new Error(
-        'Nixflex: apiKey is required in the form "key_id:key_secret" (both parts, joined by a colon). ' +
+        'Nixflex: supply the whole dashboard API key as apiKey, including its colon. ' +
         'Find yours at https://dashboard.nixflex.com under API Keys.'
       );
     }

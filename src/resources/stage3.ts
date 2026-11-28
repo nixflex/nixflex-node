@@ -95,18 +95,18 @@ import type {
   SmsCampaignStatus, SmsCampaignDetail, SmsCampaignDetailParams, SmsCampaignCreateResponse,
 } from '../types/sms.js';
 
-import type * as C5 from '../types/campaign-controls.js';
+import type * as CampaignControls from '../types/campaign-controls.js';
 export class SmsCampaigns {
-  cancel(id: string, opts?: RequestOptions): Promise<C5.CampaignCancelResponse> {
+  cancel(id: string, opts?: RequestOptions): Promise<CampaignControls.CampaignCancelResponse> {
     return this.http.request('POST', `/sms/campaigns/${encodeURIComponent(id)}/cancel`, undefined, undefined, opts);
   }
-  consent(id: string, params: C5.CampaignConsentParams, opts?: RequestOptions): Promise<C5.CampaignConsentResponse> {
+  consent(id: string, params: CampaignControls.CampaignConsentParams, opts?: RequestOptions): Promise<CampaignControls.CampaignConsentResponse> {
     return this.http.request('POST', `/sms/campaigns/${encodeURIComponent(id)}/consent`, params, undefined, opts);
   }
-  resume(id: string, opts?: RequestOptions): Promise<C5.CampaignResumeResponse> {
+  resume(id: string, opts?: RequestOptions): Promise<CampaignControls.CampaignResumeResponse> {
     return this.http.request('POST', `/sms/campaigns/${encodeURIComponent(id)}/resume`, undefined, undefined, opts);
   }
-  update(id: string, params: C5.SmsCampaignUpdateParams, opts?: RequestOptions): Promise<C5.SmsCampaignUpdateResponse> {
+  update(id: string, params: CampaignControls.SmsCampaignUpdateParams, opts?: RequestOptions): Promise<CampaignControls.SmsCampaignUpdateResponse> {
     return this.http.request('PATCH', `/sms/campaigns/${encodeURIComponent(id)}`, params, undefined, opts);
   }
 

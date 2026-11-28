@@ -1,4 +1,4 @@
-/** C5 wire contract. Server defaults apply only when a field is omitted. */
+/** API wire contract. Server defaults apply only when a field is omitted. */
 export type CampaignCancelResponse = { "campaign_id": string; "status": "cancelled"; "in_progress_may_finish": true; };
 export type CampaignConsentParams = { "event": "consent" | "consent_withdrawn"; "confirmed": true; };
 export type CampaignConsentResponse = { "campaign_id": string; "recorded": true; };

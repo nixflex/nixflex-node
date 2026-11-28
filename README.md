@@ -1,57 +1,42 @@
-# Nixflex Node SDK and CLI — 0.11.0 candidate
+# Nixflex Node SDK and CLI
 > **Building with AI?** Tell your assistant to read https://docs.nixflex.com/ai-rules.md first - the rules for building on Nixflex (safe defaults, costs, what to ask before acting). Full docs: https://docs.nixflex.com
 
-B57 deletion and voice campaign delete: see [B57-DELETES.md](B57-DELETES.md). K9 is an unpublished candidate; one DELETE, never an automatic retry.
+Copy the whole API key from **API Keys** in your Nixflex dashboard and store it privately in `NIXFLEX_API_KEY`. Pass the value exactly as copied, including its colon. Raw HTTP requests use `https://api.nixflex.com/v1` and the header `Authorization: Bearer <whole key>`. For the SDK or MCP server, use the origin `https://api.nixflex.com`. The client adds `/v1` to requests.
 
-Node 18+ for SDK/CLI, Node 22+ for MCP setup. SDK uses native fetch; CLI parser is bundled with its notices.
+Install with `npm install nixflex`. The SDK and CLI require Node 18 or later. The SDK uses native fetch.
 
-~~~js
+```js
 import Nixflex from 'nixflex';
-const client = new Nixflex({apiKey:process.env.NIXFLEX_API_KEY});
-const agents = await client.agents.list({limit:1});
-// Do not print private responses or credentials.
-~~~
 
-Install the approved release using npm install nixflex; local tests use the tarball. CLI: nixflex --help. Set NIXFLEX_API_KEY privately; --base-url explicitly selects staging. --json returns machine-readable results. New K1–K6 CLI writes need --confirm; older commands retain their documented behaviour.
+const client = new Nixflex({ apiKey: process.env.NIXFLEX_API_KEY });
+const agents = await client.agents.list({ limit: 1 });
+```
 
-## MCP setup
+Run `npx nixflex --help` to see the CLI commands. Use `--base-url` to select an API origin and `--json` for machine-readable results. Commands that support a preview require `--confirm` before sending the change.
 
-Automatic config writers: Claude Desktop and Cursor. Claude Code/Codex use shared builders/manual configuration; VS Code setup is retired. Test unpublished MCP with nixflex mcp setup claude|cursor --mcp-local DIRECTORY.
+## Connect an AI assistant
 
-Normal npm-mode setup writes a launcher pinned to nixflex-mcp@0.5.0. Publish MCP and verify the registry version BEFORE publishing Node; this candidate does not publish or download anything during setup. No key goes into client config. Provide key and explicit API URL through the client's environment. Legacy credential files are plaintext, not an OS vault. OS-vault setup and human Windows/Mac validation remain separate work.
+MCP setup requires Node 22 or later. The CLI can write the Claude Desktop and Cursor configuration. Claude Code and Codex use manual setup. Regular setup configures a launcher for `nixflex-mcp@0.5.0`. Use `--mcp-local DIRECTORY` with a locally installed server. Supply the key and API origin through the client environment. Legacy credential files store the key as plain text.
 
-Malformed/unreadable config is refused; unrelated entries/comments survive. Replacement needs confirmation. Avoid concurrent config editors/installers.
+The CLI refuses malformed or unreadable configuration, preserves unrelated entries and comments, and asks before replacing an entry. Close any other configuration editor before saving. See the [client setup guide](https://docs.nixflex.com/ai-tools/overview).
 
-## Contract and safety
+## Requests and errors
 
-K1–K5 cover 140 of 141 public inventory operations in Node/CLI/Python. Private signing-secret retrieval is deliberately excluded. Dedicated Knowledge keyterms is additional to the old denominator. Personal login, invite acceptance, ownership transfer and account closure remain dashboard-only.
+GET requests retry once by default. Writes make one attempt, including after HTTP 429, a lost reply or a malformed success. If the SDK raises `NixflexOutcomeUnknownError` with `safe_to_retry:false`, inspect the server state before taking further action. Keep raw errors, credentials, customer content, recordings and private integration responses out of logs.
 
-Only GET has bounded retries (default one). POST/PUT/PATCH/DELETE never automatically repeat, including 429, lost replies or malformed success. NixflexOutcomeUnknownError means outcome unknown and safe_to_retry false: inspect authoritative state before retrying. Never log raw errors, customer content, recordings, credentials or private integration responses.
+An organisation API key acts with Owner authority. Personal login, invitation acceptance, ownership transfer and account closure require a dashboard session. Use the organisation’s separate signing secret to verify the original webhook body. API-key rotation leaves that signing secret intact.
 
-Ownership, roles and active-account rules remain authoritative, along with refusals actually returned by each route. B57 single-call and campaign deletion ends running calls instead of waiting for settlement; other guarded cleanup routes keep their existing safety rules. Accepted deletion is not proof cleanup finished. API keys act with Owner authority and cannot impersonate a personal member session.
+Omitting an optional field preserves its default. New agents default to dynamic greeting on, a maximum duration of 300 seconds and a silence timeout of 10 seconds. For single calls, use `dynamic_vars` or its non-conflicting alias `variables`. Campaign recipient variables keep their own shape. Supply an SMS sender and use `message_template` and `scheduled_date` for campaigns.
 
-Omitted fields stay omitted. Agent defaults are dynamic greeting true, maximum duration 300 seconds, silence hangup 10 seconds; existing agents are not rewritten. Single-call variables use dynamic_vars; variables is a non-conflicting alias. Campaign recipient variables stay unchanged. SMS requires a sender; campaign message_template and scheduled_date are canonical.
+Keep filters and string cursors when paging. Stop when `next_cursor` is null. Call iterators accept page sizes from 1 to 200. Offset pages can change between requests. An integration PUT replaces its configuration. A custom-function PATCH changes only the supplied fields.
 
-Preserve page filters/string cursors; stop at next_cursor:null. Call iterators use pages 1–200; offset paging is not a snapshot. Integration PUT replaces configuration; custom-function PATCH changes supplied fields.
+A caller lookup can return two different 404 codes. `caller_not_found` means the owned business number has no saved record for that caller. `phone_number_not_found` means the business number is missing or belongs to another account. Both SDKs expose the exact code on `NixflexNotFoundError`. CLI JSON includes `error.status` and `error.code` and exits with status 1.
 
-Webhook verification uses the organisation signing secret, independent of key rotation. Obtain it privately outside kits; verify the raw body before trusting a delivery.
+## Guides
 
-## Method reference
+- [Retained booking results and saved outbound requests](https://docs.nixflex.com/ai-tools/call-results). Save the request ID before the first send so you can look up an uncertain outcome.
+- [Call history](https://docs.nixflex.com/guides/developer/call-history) and [campaigns](https://docs.nixflex.com/guides/developer/campaigns). Deletion can end running calls. A queued response means cleanup is still pending.
+- [Calendar settings](https://docs.nixflex.com/ai-tools/calendar-settings) and [number credentials](https://docs.nixflex.com/ai-tools/number-credentials).
+- [Organisations](https://docs.nixflex.com/guides/developer/organisations) and [Knowledge](https://docs.nixflex.com/guides/developer/knowledge).
 
-See [METHODS.md](METHODS.md), [KNOWLEDGE.md](KNOWLEDGE.md), [TEAM-INTEGRATIONS.md](TEAM-INTEGRATIONS.md), [ORGANISATIONS.md](ORGANISATIONS.md) and [CHANGELOG.md](CHANGELOG.md). Full API reference: https://docs.nixflex.com.
-
-Unpublished candidates. Offline coverage does not prove successful mutations on staging; those tests remain manual.
-
-## Caller read: missing record versus wrong number
-
-GET /v1/phone-numbers/:phoneNumber/callers/:callerNumber returns HTTP 404 with code caller_not_found when the owned number has no saved record for that caller. HTTP 404 phone_number_not_found means the business number is missing or is not owned by this account; do not treat it as an empty caller record. Generic not_found is not the documented caller-absence response.
-
-Node and Python raise NixflexNotFoundError with status=404 and the exact server code. CLI --json exits 1 and preserves error.status and error.code (it does not serialize a JavaScript exception class). Inspect the code; never swallow all 404s. The K5b staging checker passes its synthetic-caller absence check only for 404 caller_not_found and selects that probe's business number from the authenticated account list, excluding the two protected staging numbers. With no eligible number it reports PENDING and sends no caller request. Never log the key, headers or raw response body.
-
-## K6 additions
-
-Four Google Calendar methods, private number credentials, SMS 409 handling and booking models. Read [NUMBER-FEATURES.md](NUMBER-FEATURES.md) for exact fields, safe errors and recovery. All earlier exclusions remain, except the two explicit K6 MCP additions noted there.
-
-## K7 additions
-
-Read a call’s retained booking result and its saved outbound request. Optional UUID request_id adds duplicate protection without automatic redial. Prepare and save the ID before the first send. See [CALL-REQUESTS.md](CALL-REQUESTS.md) for every state/error and [KIT-EXAMPLES-K7.md](KIT-EXAMPLES-K7.md) for Node, CLI, Python sync/async and MCP examples. Existing no-ID calls keep their old behavior.
+[Package guide](https://docs.nixflex.com/sdks/node) · Developer contact: dev@nixflex.com

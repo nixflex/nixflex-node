@@ -1,6 +1,6 @@
 import type Nixflex from '../index.js';
 import { activityFilters } from './activity-export.js';
-export const organisationHelp='\nORGANISATION (candidate; not enabled)\n'+[
+export const organisationHelp='\nORGANISATION\n'+[
  'organisation rename --set name=Business --confirm',
  'organisation activityCsv --output activity.csv [--set from=2026-10-01 --set to=2026-10-31]',
  'organisation get','organisation members','organisation activity [--set before=123 --set actor=UUID]',

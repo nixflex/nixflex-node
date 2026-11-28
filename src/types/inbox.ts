@@ -1,4 +1,4 @@
-/** C5 wire contract. Server defaults apply only when a field is omitted. */
+/** API wire contract. Server defaults apply only when a field is omitted. */
 export type InboxListQuery = { "archived"?: boolean; "unread"?: boolean; "search"?: string; "since"?: string; "period"?: "all" | "today" | "7" | "30" | "90"; "limit"?: number; "offset"?: number; };
 export type InboxListResponse = { "conversations": ({ "thread_key": string; "last_at": string | null; "msg_count": number; "unread_count": number; "archived": boolean; "visits": number; "visitor_name": string | null; "visitor_phone": string | null; "matched": boolean; "last_message": string | null; })[]; "total": number; "archived_new": number; "unread_total": number; };
 export type InboxThreadQuery = { "limit"?: number; "before"?: string; "before_id"?: string; };

@@ -1,54 +1,53 @@
+# 0.11.2 — 2026-11-28
+
+- Docs: clearer README
+
 # 0.11.1 — 2026-11-28
 
 - Docs: README points AI assistants to the Nixflex AI rules; contact email dev@nixflex.com
 
-# K9 — 2026-11-11 (same unpublished candidate versions)
+# Call and campaign deletion — 2026-11-11
 
 - Added voice campaign deletion to Node, Python sync/async, CLI and the confirmed MCP delete_campaign tool (97 tools total).
-- Call and SMS campaign deletion now describe B57: running calls end first, waiting work is cancelled, campaigns are hidden; history and used charges remain, no refund.
+- Call and SMS campaign deletion end running calls before removing content, waiting work is cancelled, campaigns are hidden; history and used charges remain, no refund.
 - Complete 503 hangup_pending proof is preserved as a queued error, not success or an unknown outcome. Other uncertain replies remain uncertain. One DELETE per invocation, no automatic retry.
 - MCP content-delete previews make zero requests. Existing tool inputs/permissions and all unrelated tools are preserved. Bulk deletion remains excluded from MCP and keeps its separate SDK/CLI safety guard.
-- See B57-DELETES.md for receipts and error handling. K8 approved and completed the historical K7 lock updates; no earlier "awaiting K7 approval" note remains an open decision.
+- See [Deleting calls and campaigns](DELETING-CONTENT.md) for receipts and error handling.
 
-# K7 — 2026-11-05 (same unpublished candidate versions)
+# Booking results and outbound requests — 2026-11-05
 
 - Added call booking-result and outbound request-status reads to Node, CLI, Python sync/async and MCP (96 tools).
 - Optional UUID request_id on outbound create; local prepare helpers save the identity before sending. CLI --output writes exclusive UTF-8 JSON; no implicit redial or replacement ID.
-- First acceptance 201 and same-call replay 200 are distinct; unconfirmed journal acknowledgement preserves a known call ID. Four typed B56 errors retain safe UUID/status/code details.
-- Booking ready/none/processing/deleted/unavailable stay distinct; private markers are removed. Exact timeline/final shapes and examples are in CALL-REQUESTS.md / KIT-EXAMPLES-K7.md.
+- First acceptance 201 and same-call replay 200 are distinct; unconfirmed journal acknowledgement preserves a known call ID. Four typed errors retain safe UUID/status/code details.
+- Booking ready/none/processing/deleted/unavailable stay distinct; private markers are removed. Exact timeline/final shapes and examples are in CALL-REQUESTS.md / CALL-EXAMPLES.md.
 - MCP create_call keeps the old no-ID path. New safe_retry prepares only; request_id requires confirm:true. The other 93 contracts and all unrelated handlers remain unchanged. Earlier exclusions remain.
-- Local candidate only. Locked full-list/schema checks await K7 owner approval; no publication is authorized by this changelog.
 
-# 0.11.0 — 2026-11-04 (unpublished candidate)
+# 0.11.0 — 2026-11-04
 
 - Added four per-number Google Calendar methods and in-place carrier credential updates; matching CLI commands / five MCP tools (94 total).
 - Credential CLI input is private environment/stdin only; MCP reads private environment after explicit confirmation. No secret arguments/output or automatic write retries.
 - Added typed calendar/credential errors and nullable booking webhook models; service accepts string, number or null.
 - Compatibility notice: SMS suppression is now HTTP 409 do_not_contact/conflict. Node/Python: catch NixflexDoNotContactError, while retaining old-server 400 invalid_request handling. MCP/CLI: inspect structured status/code. Never retry or remove opt-out automatically; not every 400 is suppression.
-- All 89 previous MCP tools, schemas, handlers and safeguards preserved. Engine endpoints and previous kit exclusions unchanged except the expressly added K6 operations.
+- All 89 previous MCP tools, schemas, handlers and safeguards preserved. Engine endpoints and previous kit exclusions unchanged except the calendar and number operations.
 
-## Unreleased K5b — 2 November 2026
+## Caller errors and keyterms — 2 November 2026
 
 - Document and verify caller_not_found versus phone_number_not_found; error mapping and retry behavior are unchanged.
-- Node keyterms return typing includes all six B49g response fields; no runtime request change.
-- Safe staging checker uses an owned non-protected number and exact caller absence code.
+- Node keyterms return typing includes all six keyterms response fields; no runtime request change.
 
-## K5 approved follow-up — 2 November 2026
+## Knowledge draft reads — 2 November 2026
 
-- Versions approved; SDK/CLI Knowledge coverage unchanged. Legacy draft GET can normalize and save: manual use only, excluded from the safe checker and MCP.
-- Published-mode MCP setup pins 0.4.0; publish and verify MCP before Node. Unpublished-mode refusal remains tested.
-- No push or publication performed.
+- Legacy draft GET can normalize and save: manual use only, excluded from MCP.
 
-## Unreleased K5 — 2 November 2026
+## Knowledge management — 2 November 2026
 
 - All 39 public Knowledge operations plus automatic keyterms read.
 - Explicit revisions/operation keys, bounded polling, streamed uploads and JSON exports; partial exports never replay.
 - New CLI POST/change commands require confirmation. Safe CLI errors preserve uncertainty.
-- Complete K1–K5 public method guides; no private signing-secret or account-erasure additions.
+- Expanded the public method guides; no private signing-secret or account-erasure additions.
 - Node public declarations no longer export unused private provider-specific types; engine endpoints unchanged.
-- Approved versions, not published; successful writes await manual staging.
 
-## Unreleased K4 â€” 2 November 2026
+## Integrations and organisations — 2 November 2026
 
 - MCP now has 70 tools: 59 prior descriptors/permissions unchanged plus 11
   approved additions. Only get_webhook and the unconfirmed delete_webhook preview
@@ -65,14 +64,12 @@
 - New CLI writes require confirmation before any request. Existing mutation
   retry/outcome safety stays unchanged. No signing-secret method; personal
   session-only flows stay dashboard only.
-- Candidate versions unchanged; nothing published. Successful real writes
-  require separate manual testing; offline tests are not staging evidence.
 
-## Unreleased K3 â€” 2 November 2026
+## Campaigns, contacts and inbox — 2 November 2026
 
 - Added voice/SMS campaign controls, contact-hour preview and suppression lists,
   web widget settings, and agent inbox reads/settings with exact public paths.
-- Node/CLI and Python sync/async now cover all 27 C5 operations. Revisions and
+- Node/CLI and Python sync/async now cover all 27 campaign, contact and inbox operations. Revisions and
   read versions stay strings; nullable fields, JSON variables and cursors survive.
 - Python inbox boolean queries use lowercase true/false. Reads never mark read.
 - MCP now has 59 tools: 44 existing definitions/handlers unchanged plus 15 reviewed
@@ -81,16 +78,16 @@
   removal can enable outreach. All remain in API/SDK/CLI. Signup remains excluded
   because it returns a new secret; bulk deletion remains excluded for AI safety.
 - Creation can start work immediately; there is no safe draft-only campaign mode.
-  Writes never automatically repeat. Successful real writes need separate testing.
-- Candidate versions unchanged; nothing published. Existing SDK/CLI methods and
+  Writes never automatically repeat.
+- Existing SDK/CLI methods and
   engine endpoints remain available. SMS reuse_campaign_id is not supported.
 
-# 0.10.0 â€” K1, 1 November 2026 (unpublished)
+# 0.10.0 — 1 November 2026
 
 Removed calls.billing, phoneNumbers.setMonitor/getMonitor, storage/llm/tts.set/get/delete; CLI calls billing, numbers monitor and storage/llm/tts commands.
-Reason: **non-public by Fahim decision**. Engine endpoints stay unchanged.
+Reason: **outside the public API**. Engine endpoints stay unchanged.
 
-K1 corrects SMS campaign `message_template` and `scheduled_date`, root recipient
+Corrected SMS campaign `message_template` and `scheduled_date`, root recipient
 country/timezone, explicit policy values, single-contact location/context, SMS
 cursors and envelopes, agent empty-create/defaults, and recording `expires_at`.
 New agents use engine defaults: 300-second maximum, 10-second silence hang-up,
@@ -113,7 +110,7 @@ Legacy SDK calls.list(agent_id=...) now refuses the ineffective filter; use hist
 The CLI routes calls list --agent to history. MCP filtered lists already use history.
 Dedicated billing, monitoring, BYO and personal-auth actions are non-public.
 Number PATCH monitor_enabled remains an existing public setting; it is not a listener operation.
-Engine endpoints are unchanged. This release is local and not published.
+Engine endpoints are unchanged.
 
 TypeScript: from_number is now required for SMS. Use message_template and scheduled_date in new code; old JavaScript message/scheduled_at aliases translate only when unambiguous. SMS detail is {campaign,recipients,messages,pagination}, not a flat campaign. Raw byte/idempotency/revision transport is preparation only; no knowledge endpoint wrappers were added.
 
@@ -122,7 +119,7 @@ TypeScript: from_number is now required for SMS. Use message_template and schedu
 ## 0.8.0
 - CLI now covers every SDK method: calls delete/delete-all, campaigns create (CSV) + launch, numbers import/delete/monitor/web-calls, sms campaigns, webhooks, keys rotate, storage/llm/tts. A guard test fails the build if an SDK method has no command.
 - `--set field=value` (repeatable) and `--body @file.json` on every create/update/set - new API fields need no CLI update.
-- `--yes` alias for `--confirm`; every destructive command previews first. `--base-url` for staging. `calls create --wait` polls until the call ends and prints the result. `completion <bash|zsh|pwsh>`. Did-you-mean on mistyped commands.
+- `--yes` alias for `--confirm`; every destructive command previews first. `--base-url` selects the API origin. `calls create --wait` polls until the call ends and prints the result. `completion <bash|zsh|pwsh>`. Did-you-mean on mistyped commands.
 - Fixes: `login` uses a visible prompt (the hidden one dropped pasted input on Windows); `mcp setup` no longer writes a `\` env block desktop apps cannot expand - the MCP server reads ~/.nixflex/config.json.
 
 ## 0.7.0
@@ -134,7 +131,7 @@ TypeScript: from_number is now required for SMS. Use message_template and schedu
 - Fix: User-Agent now reports the real SDK version (was stuck at 0.1.0).
 ## 0.5.0
 
-- Historical private model and voice integrations were removed from the public kits by the K1 scope decision. Manage them in the dashboard.
+- Historical private model and voice integrations were removed from the public kits. Manage them in the dashboard.
 - Docs: https://docs.nixflex.com/advanced/your-own-llm and /advanced/your-own-tts
 
 ## 0.4.0
@@ -203,6 +200,6 @@ First public release.
 - Dual ESM and CommonJS builds, TypeScript declarations, zero runtime
   dependencies, Node 18 or newer.
 
-## K2 core API additions â€” 1 November 2026
+## Core API additions — 1 November 2026
 
-K2 core additions (same unpublished 0.10.0 candidate): account.retention(), keys.activity(), voices.list()/get(); CLI account retention / keys activity / voices list|get / keys create. keys create requires --confirm and sends no existing credential. Calls list now forwards --offset; callers import --body preserves JSON null clears and numeric references. All writes remain single-attempt. No billing, monitoring or account-closure wrappers were added.
+Added account.retention(), keys.activity(), voices.list()/get(); CLI account retention / keys activity / voices list|get / keys create. keys create requires --confirm and sends no existing credential. Calls list now forwards --offset; callers import --body preserves JSON null clears and numeric references. All writes remain single-attempt. No billing, monitoring or account-closure wrappers were added.

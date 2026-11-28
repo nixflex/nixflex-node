@@ -1,7 +1,6 @@
-# Batch 2 draft: new agents and list pages
+# Creating and listing agents
 
-Requires this feature branch and the matching engine. Nothing is published here.
-Configure your staging base URL and API key in memory, never in committed files.
+Configure your API origin and API key in memory, never in committed files.
 Creating an agent does not import a number or start a call.
 
 ```ts

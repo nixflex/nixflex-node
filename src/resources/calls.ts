@@ -93,7 +93,7 @@ export class Calls {
 // ============================================
 import type { BatchCampaignParams, BatchCreateResponse, BatchLaunchResponse, CampaignDeleteResponse } from '../types/calls.js';
 
-import type * as C5 from '../types/campaign-controls.js';
+import type * as CampaignControls from '../types/campaign-controls.js';
 export class Campaigns {
   /** Cancel waiting work, end running calls and hide the campaign. History and used
    * charges remain; no refund. Owner/Admin only. 503 hangup_pending is queued.
@@ -101,16 +101,16 @@ export class Campaigns {
   delete(id: string, opts?: RequestOptions): Promise<CampaignDeleteResponse> {
     return this.http.request('DELETE', `/calls/batch/${contentDeleteId(id)}`, undefined, undefined, opts);
   }
-  cancel(id: string, opts?: RequestOptions): Promise<C5.CampaignCancelResponse> {
+  cancel(id: string, opts?: RequestOptions): Promise<CampaignControls.CampaignCancelResponse> {
     return this.http.request('POST', `/calls/batch/${encodeURIComponent(id)}/cancel`, undefined, undefined, opts);
   }
-  consent(id: string, params: C5.CampaignConsentParams, opts?: RequestOptions): Promise<C5.CampaignConsentResponse> {
+  consent(id: string, params: CampaignControls.CampaignConsentParams, opts?: RequestOptions): Promise<CampaignControls.CampaignConsentResponse> {
     return this.http.request('POST', `/calls/batch/${encodeURIComponent(id)}/consent`, params, undefined, opts);
   }
-  resume(id: string, opts?: RequestOptions): Promise<C5.CampaignResumeResponse> {
+  resume(id: string, opts?: RequestOptions): Promise<CampaignControls.CampaignResumeResponse> {
     return this.http.request('POST', `/calls/batch/${encodeURIComponent(id)}/resume`, undefined, undefined, opts);
   }
-  list(params: C5.CampaignListQuery = {}, opts?: RequestOptions): Promise<C5.CampaignListResponse> {
+  list(params: CampaignControls.CampaignListQuery = {}, opts?: RequestOptions): Promise<CampaignControls.CampaignListResponse> {
     return this.http.request('GET', '/campaigns', undefined, { ...params }, opts);
   }
 

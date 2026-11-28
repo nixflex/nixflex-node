@@ -1,6 +1,6 @@
 {
   "name": "nixflex",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "Official Node.js SDK for the Nixflex voice AI platform - AI phone agents, outbound campaigns, and SMS.",
   "keywords": [
     "nixflex",
@@ -48,10 +48,10 @@
     "METHODS.md",
     "TEAM-INTEGRATIONS.md",
     "NUMBER-FEATURES.md",
-    "KIT-EXAMPLES-K6.md",
+    "NUMBER-EXAMPLES.md",
     "CALL-REQUESTS.md",
-    "KIT-EXAMPLES-K7.md",
-    "B57-DELETES.md"
+    "CALL-EXAMPLES.md",
+    "DELETING-CONTENT.md"
   ],
   "engines": {
     "node": ">=18"

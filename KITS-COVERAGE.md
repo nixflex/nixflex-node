@@ -1,19 +1,17 @@
-# K4 public kit coverage — 2 November 2026
+# API coverage on 2 November 2026
 
-Source: engine origin/staging 5e00fa58f808d5d90eafde1256778a3cb5895d64; C6 public OpenAPI. No engine/docs-repository edits.
-
-| Kit | C6 operations | All public operations | Remaining absent |
+| Kit | Operations | All public operations | Remaining absent |
 | --- | --- | --- | --- |
 | Node | 44/45 | 101/141 | 40 |
 | CLI | 44/45 | 101/141 | 40 |
 | Python sync + async | 44/45 | 101/141 | 40 |
 | MCP | 26/45 | 76/141 | 65 |
 
-MCP: 70 tools in one install. Operation count differs because one tool may cover two webhook slots. K4 scope approved; prior descriptors/permissions unchanged, only two approved URL-output handlers change.
+MCP: 70 tools in one install. Operation count differs because one tool may cover two webhook slots. See METHODS.md for the current interfaces.
 
 Signing-secret retrieval is a private human action, excluded from ALL kits. Personal invitation acceptance, leave, ownership offer/acceptance, login/session and closure are dashboard only: they require a person’s own authenticated session. API keys have Owner authority; kits cannot impersonate a personal role.
 
-MCP exceptions remain: **account signup is not offered to AI assistants because it returns a new secret**; **bulk deletion is not offered to AI assistants for safety**; campaign resume/consent and suppression removal can enable outreach. K4 credential-setting and disconnect tools are excluded as listed.
+MCP exceptions remain: **account signup is not offered to AI assistants because it returns a new secret**; **bulk deletion is not offered to AI assistants for safety**; campaign resume/consent and suppression removal can enable outreach. Private credential-setting and disconnect tools are excluded as listed.
 
 Limits: activity JSON 50/page, CSV from server 500-row chunks, UTC inclusive dates, retention clamped server-side; IDs/cursors stay strings. Integration PUT replaces configuration; function PATCH changes supplied fields. Custom functions at most 15; timeout 1000..45000, default 5000. No eager client defaults overwrite omitted fields.
 
@@ -21,9 +19,7 @@ Roles: API-key requests are Owner-level. Personal Members cannot manage team or 
 
 CLI omits credential URLs, headers and free-form integration config. SDKs do not log; returned wire data may contain private URLs, so callers must not log it. All NEW CLI/MCP writes require confirmation before any request. Writes never auto-retry. Existing MCP key-rotation behaviour is outside this integration scope.
 
-Success writes are PENDING MANUAL TEST. No cloud/provider requests or settings writes were performed. K3 staging acceptance is not K4 live evidence.
-
-## C6 operations
+## Integration and organisation operations
 
 | ID | Operation | Node | CLI | Python | MCP |
 | --- | --- | --- | --- | --- | --- |
@@ -218,4 +214,4 @@ Success writes are PENDING MANUAL TEST. No cloud/provider requests or settings w
 | 154 | PATCH /v1/organisation/members/:id | organisation.setRole | organisation setRole | organisation.set_role | update_organisation_member_role |
 | 155 | PATCH /v1/organisation/name | organisation.rename | organisation rename | organisation.rename | rename_organisation |
 | 158 | GET /v1/organisation/signing-secret | EXCLUDED: private human action | EXCLUDED: private human action | EXCLUDED: private human action | EXCLUDED: private human action |
-| 191 | `GET /v1/agents/:target/knowledge-base/test-options` | RETIRED B49b | RETIRED B49b | RETIRED B49b | RETIRED B49b |
+| 191 | `GET /v1/agents/:target/knowledge-base/test-options` | Retired | Retired | Retired | Retired |

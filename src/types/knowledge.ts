@@ -1,7 +1,7 @@
 import type { RequestOptions } from '../client.js';
 /** Keep server receipts intact; unknown additive fields are preserved. */
 export interface KnowledgeObject { [key: string]: unknown }
-/** B49g owned read. Counts describe returned arrays; limits are server-configured. */
+/** Account-scoped read. Counts describe returned arrays; limits are server-configured. */
 export interface KnowledgeKeyterms {
   knowledge_keyterms: string[];
   knowledge_keyterms_count: number;

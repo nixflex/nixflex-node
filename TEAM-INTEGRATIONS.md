@@ -63,7 +63,3 @@ Every NEW CLI/MCP write needs explicit confirmation before any HTTP request.
 SDK writes are explicit method calls. Only GET may retry, with a bounded budget.
 Unknown write outcomes stay outcome_unknown / safe_to_retry:false: read current
 state before deciding whether to retry manually.
-
-K4-TEST.ps1 is read-only and uses built packages. It refuses every mutation at its
-transport boundary. Successful writes require a separately authorised manual test
-on disposable resources; never use the protected production/testing numbers.

@@ -68,7 +68,7 @@ export interface SmsCampaignLaunchResponse {
   safe_to_retry?: false; message?: string;
 }
 /** Legacy receipt construction remains source-compatible. The delete method returns
- * the complete B57 CampaignDeleteResponse with required campaign_id/deleted fields. */
+ * the complete CampaignDeleteResponse with required campaign_id/deleted fields. */
 export interface SmsCampaignDeleteResponse {
   message: string;
   campaign_id?: string;

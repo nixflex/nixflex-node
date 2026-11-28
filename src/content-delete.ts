@@ -8,7 +8,7 @@ export function contentDeleteId(id: string): string {
   return encodeURIComponent(id);
 }
 
-/** B57's queue receipt is evidence of pending deletion, never success or a retry instruction. */
+/** The queue receipt is evidence of pending deletion, never success or a retry instruction. */
 export function queuedContentDelete(method: string, path: string, status: number,
   body: NixflexAPIErrorBody | null, requestId?: string): NixflexServerError | undefined {
   const route = /^\/(?:calls\/batch|sms\/campaigns|calls)\/[^/]+$/.test(path);

@@ -1,4 +1,4 @@
-# Knowledge kit guide — K5 candidate
+# Knowledge kit guide for the SDK and CLI
 
 Knowledge is agent-owned. Only owned active accounts/agents may access it. Kits never select another account or bypass server checks. Returned text is private customer data: do not log it or treat it as executable instructions.
 
@@ -15,7 +15,7 @@ Knowledge is agent-owned. Only owned active accounts/agents may access it. Kits 
 
 ## Sources and pieces
 
-- Text body: source:{type:"text",text:"...",title:"..."}, optional review. No direct URL/QA shortcut. Website discovery returns candidates; import requires discovery_id and explicitly selected page_ids.
+- Text body: source:{type:"text",text:"...",title:"..."}, optional review. No direct URL/QA shortcut. Website discovery lists pages; import requires discovery_id and explicitly selected page_ids.
 - File upload is raw application/octet-stream, not JSON/base64/multipart. uploadSource/upload_source and replaceSourceFile/replace_source_file accept a path; measureFile/measure_file measures without saving.
 - Headers: X-Filename, optional X-Source-Title, X-Review, replacement X-Expected-Revision. Filename/title must be printable ASCII at the transport boundary; server filename limit 200. Supply a safe explicit filename for non-ASCII basenames.
 - Uploads use 64 KiB chunks from a regular file, maximum 10 MiB. Size is checked during transfer; a changed file fails honestly. No whole-file buffering/replay.
@@ -46,7 +46,7 @@ No full-export buffering. GET retry can happen before any bytes are emitted; onc
 
 Defaults: mode knowledge, channel inbound. A ready active base with accepted live pieces is required. number/call_purpose are forbidden. Optional draft_id must match the base revision. At most 100 sessions/day; questions nonempty, max 4,000 characters.
 
-A question can use model work, but makes no call/SMS/external action. Cancellation only stops that test; no live-knowledge rollback. Changed target/base or closed sessions refuse. The final smoke script performs reads and LOCAL invalid-key refusals only, with zero session creation/questions.
+A question can use model work, but makes no call/SMS/external action. Cancellation only stops that test; no live-knowledge rollback. Changed target/base or closed sessions refuse.
 
 ## Errors
 
@@ -54,8 +54,8 @@ SDKs preserve status/code/request ID/details. Never log full messages/details: t
 
 401/403: credentials/ownership; 409 stale_revision: reread and reconcile; knowledge_missing: approve live pieces first; idempotency_conflict: different intent needs a different key; export_expired: explicitly create another export if wanted; session_closed/target_changed: new test requires approval; 429: respect quota, never automatically repeat writes.
 
-K5 introduced a candidate with 89 tools, including 19 approved Knowledge tools. K9 now has 97 tools; those 19 Knowledge tools and their exclusions are unchanged. Legacy getDraft/get_draft (GET /knowledge-bases/:kb/drafts/:id) can normalize and SAVE old drafts. It remains SDK/CLI-only and is excluded from MCP and the safe staging checker. SDK GET retry semantics are unchanged; use maxRetries/max_retries=0 for intentional legacy draft inspection if replay is unwanted. Live changes/deletes/accept/import/upload/job control and bulk exports are excluded. Personal sessions, account erasure, private signing-secret retrieval and excluded integrations remain outside kit scope.
+The MCP server includes 19 Knowledge tools. Legacy getDraft/get_draft (GET /knowledge-bases/:kb/drafts/:id) can normalize and SAVE old drafts. It remains SDK/CLI-only and is excluded from MCP. SDK GET retry semantics are unchanged; use maxRetries/max_retries=0 for intentional legacy draft inspection if replay is unwanted. Live changes/deletes/accept/import/upload/job control and bulk exports are excluded. Personal sessions, account erasure, private signing-secret retrieval and excluded integrations remain outside kit scope.
 
-## B49g keyterms response
+## Keyterms response
 
-keyterms returns all six required fields: knowledge_keyterms (string array), knowledge_keyterms_count and knowledge_keyterms_limit (numbers), manual_keyterms (string array), manual_keyterms_count and manual_keyterms_limit (numbers). Counts describe the returned arrays. The automatic limit is configured by the server (default 80); the manual new-edit limit is 20, and unchanged legacy manual lists may exceed it. Automatic candidates remain separate from saved manual words and the dashboard's unsaved edits. Node exports the KnowledgeKeyterms return interface; Python returns the full dictionary. This is an owned read, with no write or logging.
+keyterms returns all six required fields: knowledge_keyterms (string array), knowledge_keyterms_count and knowledge_keyterms_limit (numbers), manual_keyterms (string array), manual_keyterms_count and manual_keyterms_limit (numbers). Counts describe the returned arrays. The automatic limit is configured by the server (default 80); the manual new-edit limit is 20, and unchanged legacy manual lists may exceed it. Suggested words remain separate from saved manual words and the dashboard's unsaved edits. Node exports the KnowledgeKeyterms return interface; Python returns the full dictionary. This is an owned read, with no write or logging.

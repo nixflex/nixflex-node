@@ -45,7 +45,7 @@ import { privateIntegration } from './integration-output.js';
 import { activityExport } from './activity-export.js';
 import { organisationCommand, organisationHelp } from './organisation.js';
 import { coreGroups, coreFlags, coreHelp, coreRead, createAccount } from './core.js';
-import { c5Groups, c5Flags, c5Help, isC5, c5Command } from './c5.js';
+import { conversationGroups, conversationFlags, conversationHelp, isConversationCommand, runConversationCommand } from './campaigns-and-conversations.js';
 import { coreCallList, coreCallerImport } from './core-fields.js';
 import { setupMcp } from './mcp/setup.mjs';
 import type { PhoneNumberUpdateParams } from '../types/phone-numbers.js';
@@ -196,7 +196,7 @@ function recipientsFromCsv(file: string, allowOverride: boolean): Record<string,
 }
 
 // ---------- help ----------
-const GROUPS = ['login', 'logout', 'whoami', 'usage', 'doctor', 'completion', 'mcp', 'agents', 'calls', 'campaigns', 'numbers', 'callers', 'sms', 'webhooks', 'keys', 'organisation', 'integrations', 'knowledge', ...coreGroups, ...c5Groups];
+const GROUPS = ['login', 'logout', 'whoami', 'usage', 'doctor', 'completion', 'mcp', 'agents', 'calls', 'campaigns', 'numbers', 'callers', 'sms', 'webhooks', 'keys', 'organisation', 'integrations', 'knowledge', ...coreGroups, ...conversationGroups];
 const HELP = `nixflex ${VERSION} - the Nixflex voice AI platform from your terminal
 
 USAGE  nixflex <group> <command> [args] [--json] [--key KEY] [--base-url URL]
@@ -317,7 +317,7 @@ async function main(): Promise<void> {
       ...callRequestFlags,
       ...knowledgeFlags,
       ...coreFlags,
-      ...c5Flags,
+      ...conversationFlags,
       output: { type: 'string' },
       ...agentListFlags,
       ...callReadFlags,
@@ -339,7 +339,7 @@ async function main(): Promise<void> {
   const [group, cmd, a1, a2] = positionals as string[];
   const s = (k: string) => values[k] as string | undefined;
   if (values.version) { process.stdout.write(VERSION + '\n'); return; }
-  if (!group || values.help) { process.stdout.write(HELP + organisationHelp + coreHelp + c5Help + integrationsHelp + knowledgeHelp + k6Help + callRequestHelp); return; }
+  if (!group || values.help) { process.stdout.write(HELP + organisationHelp + coreHelp + conversationHelp + integrationsHelp + knowledgeHelp + k6Help + callRequestHelp); return; }
   if (!GROUPS.includes(group)) {
     const c = closest(group, GROUPS);
     fail('unknown command "' + group + '".' + (c ? ' Did you mean `nixflex ' + c + '`?' : '') + ' Run `nixflex --help`.');
@@ -364,7 +364,7 @@ async function main(): Promise<void> {
   if (group === 'keys' && cmd === 'create') { out(await createAccount(bodyFrom(values, { name: s('name'), email: s('email') }), confirmed, s('base-url') || readConfig().base_url)); return; }
   const client = new Nixflex({ apiKey: resolveKey(s('key')), baseUrl: s('base-url') || readConfig().base_url });
   if (isK6(group, cmd)) { out(await k6Command(client, positionals, values, confirmed, () => bodyFrom(values))); return; }
-  if (isC5(group, cmd, a1)) { out(await c5Command(client, positionals, values, bodyFrom(values), confirmed)); return; }
+  if (isConversationCommand(group, cmd, a1)) { out(await runConversationCommand(client, positionals, values, bodyFrom(values), confirmed)); return; }
   if (coreGroups.includes(group) || (group === 'keys' && cmd === 'activity')) { out(await coreRead(client, group, cmd, a1, values)); return; }
   if (group === 'knowledge') { out(await knowledgeCommand(client, positionals, values, bodyFrom(values), confirmed)); return; }
   if (group === 'integrations') { out(await integrationsCommand(client, positionals, bodyFrom(values), confirmed)); return; }
