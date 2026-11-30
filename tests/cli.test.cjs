@@ -60,8 +60,8 @@ test('cli: package bin points at the built file', () => {
 test('cli: every SDK method is reachable from the CLI', () => {
   const resDir = path.join(__dirname, '..', 'src', 'resources');
   const src = fs.readdirSync(resDir).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(path.join(resDir, f), 'utf8')).join('\n');
-  const groupOf = { Agents: 'agents', Calls: 'calls', Campaigns: 'campaigns', PhoneNumbers: 'numbers', Callers: 'callers', Sms: 'sms', SmsCampaigns: 'sms campaigns', Keys: 'keys', UsageResource: 'usage', Webhooks: 'webhooks', Organisation: 'organisation', Account: 'account', Voices: 'voices', Contacts: 'contacts', WebAgent: 'web-agent', Inbox: 'inbox', Integrations: 'integrations', Knowledge: 'knowledge' };
-  const rename = { deleteAll: 'delete-all', setWebCalls: 'web-calls', getWebCalls: 'web-calls' };
+  const groupOf = { Monitor: 'monitor', Agents: 'agents', Calls: 'calls', Campaigns: 'campaigns', PhoneNumbers: 'numbers', Callers: 'callers', Sms: 'sms', SmsCampaigns: 'sms campaigns', Keys: 'keys', UsageResource: 'usage', Webhooks: 'webhooks', Organisation: 'organisation', Account: 'account', Voices: 'voices', Contacts: 'contacts', WebAgent: 'web-agent', Inbox: 'inbox', Integrations: 'integrations', Knowledge: 'knowledge' };
+  const rename = { 'Monitor.listCalls': 'calls', 'Monitor.createPass': 'pass', deleteAll: 'delete-all', setWebCalls: 'web-calls', getWebCalls: 'web-calls' };
   const skip = new Set(['Webhooks.verify']); // local crypto helper, not an API call
   const help = run(['--help']).stdout;
   const classes = src.split(/export class /).slice(1);
@@ -73,7 +73,7 @@ test('cli: every SDK method is reachable from the CLI', () => {
     for (const m of block.matchAll(/^  ([a-zA-Z]+)\(/gm)) {
       const method = m[1];
       if (method === 'constructor' || skip.has(name + '.' + method)) continue;
-      const cmd = rename[method] || method;
+      const cmd = rename[name + '.' + method] || rename[method] || method;
       const expect = group === 'usage' ? 'usage' : group + ' ' + cmd;
       const re = new RegExp('(^|\\s|\\|\\s)' + expect.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$|\\s\\|)', 'm');
       if (!re.test(help)) missing.push(name + '.' + method + ' -> "' + expect + '"');
