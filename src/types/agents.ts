@@ -107,12 +107,54 @@ export interface AgentCreateParams extends AgentContractSettings {
   fallback_message?: string;
 }
 
-/** Empty/unknown-only updates fail. Mixed unknown keys return warnings.
- * Omitted fields keep their values; retention is update-only. */
-export interface AgentUpdateParams extends AgentCreateParams { call_retention_days?: AgentRetentionDays; }
+export interface AgentCallFlagRule {
+  id: string; label: string; watch_for: string; enabled: boolean;
+  paused?: boolean; paused_by_card?: boolean;
+}
+export type AgentVoiceGuard = Partial<Record<'voice_key' | 'voice_id' | 'language' | 'voice_route_key' |
+  'backup_voice_key' | 'backup_voice_route_key' | 'voice_pair_version', string | number | null>>;
+export interface AgentActionSettings {
+  transfer_policy?: {
+    enabled: boolean;
+    destinations?: Array<{ id: string; label: string; number: string; when: string }>;
+    connect_line?: string;
+    window?: { days: Array<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'>; start_minutes: number; end_minutes: number } | null;
+    closed_reply?: string;
+  } | null;
+  phone_menu_policy?: { enabled: boolean; on_menu?: 'get_through' | 'hang_up'; rules?: string } | null;
+  silence_reminder?: { enabled: boolean; max_count?: number } | null;
+  allow_caller_wait?: boolean | null;
+  caller_wait_rules?: string | null;
+  end_call_rules?: string | null;
+  incall_sms_policy?: { rules: string } | null;
+  call_screening?: { enabled: boolean; business_name?: string; public_reason?: string } | null;
+  call_flag_rules?: AgentCallFlagRule[] | null;
+  webhook_events?: Array<'call.started' | 'call.completed' | 'call.bookings' | 'call.flagged'> | null;
+}
+export interface AgentSettingsChanges extends AgentCreateParams, AgentActionSettings {
+  voice_route_key?: string | null;
+  backup_voice_key?: string | null;
+  backup_voice_route_key?: string | null;
+  call_retention_days?: AgentRetentionDays;
+}
+export interface AgentUpdateParams extends AgentSettingsChanges {
+  changes?: never;
+  if_revision?: string;
+  if_voice?: AgentVoiceGuard;
+}
+export interface GuardedAgentUpdate {
+  if_revision: string;
+  if_voice?: AgentVoiceGuard;
+  changes: AgentSettingsChanges;
+}
 
 /** The agent object as the API returns it. */
-export interface Agent {
+export interface Agent extends AgentActionSettings {
+  settings_revision?: string;
+  voice_route_key?: string | null;
+  backup_voice_key?: string | null;
+  backup_voice_route_key?: string | null;
+  voice_pair_version?: number | null;
   /** Read-only identity and historical fields are never create/update parameters. */
   id?: string;
   api_key_id?: string;

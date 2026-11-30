@@ -133,6 +133,13 @@ export class NixflexConflictError extends NixflexError {
 export class NixflexDoNotContactError extends NixflexConflictError {
   constructor(...args: ConstructorParameters<typeof NixflexError>) { super(...args); this.name = 'NixflexDoNotContactError'; }
 }
+const agentSaveMessages: Readonly<Record<string, string>> = {
+  "settings_revision_conflict": "Agent settings changed. Read the latest settings and review your edits before saving.",
+  "agent_voice_conflict": "The saved voice changed. Read the latest voice settings before saving.",
+  "empty_agent_update": "Supply at least one changed agent setting.",
+  "invalid_agent_field": "Check the rejected agent fields and their values."
+};
+
 export function errorFromResponse(
   status: number,
   body: NixflexAPIErrorBody | null,
@@ -140,6 +147,10 @@ export function errorFromResponse(
   retryAfterSeconds: number,
   mutation = false
 ): NixflexError {
+  if (body?.error && (status === 409 || status === 400) && Object.prototype.hasOwnProperty.call(agentSaveMessages, body.error.code)) {
+    const hint = agentSaveMessages[body.error.code];
+    body = { error: { ...body.error, message: [body.error.message, hint].filter(Boolean).join(' ') } };
+  }
   const proof = body?.error?.details;
   const notSent = proof?.outcome === 'not_sent' && proof.sent === false &&
     proof.charged === false && proof.safe_to_retry === true;

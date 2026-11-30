@@ -21,6 +21,7 @@
 // KEY RESOLUTION: --key flag > NIXFLEX_API_KEY env > ~/.nixflex/config.json.
 // DESTRUCTIVE COMMANDS: preview and stop unless --confirm (alias --yes) is given.
 // ============================================
+import { monitorCommand } from './monitor.js';
 import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -196,7 +197,7 @@ function recipientsFromCsv(file: string, allowOverride: boolean): Record<string,
 }
 
 // ---------- help ----------
-const GROUPS = ['login', 'logout', 'whoami', 'usage', 'doctor', 'completion', 'mcp', 'agents', 'calls', 'campaigns', 'numbers', 'callers', 'sms', 'webhooks', 'keys', 'organisation', 'integrations', 'knowledge', ...coreGroups, ...conversationGroups];
+const GROUPS = ['login', 'logout', 'whoami', 'usage', 'doctor', 'completion', 'mcp', 'agents', 'calls', 'monitor', 'campaigns', 'numbers', 'callers', 'sms', 'webhooks', 'keys', 'organisation', 'integrations', 'knowledge', ...coreGroups, ...conversationGroups];
 const HELP = `nixflex ${VERSION} - the Nixflex voice AI platform from your terminal
 
 USAGE  nixflex <group> <command> [args] [--json] [--key KEY] [--base-url URL]
@@ -214,6 +215,9 @@ ACCOUNT
   usage                          usage and balance
   doctor                         check key, connectivity and version
   completion <bash|zsh|pwsh>     print a shell completion script
+  monitor calls                  list live calls
+  monitor pass <callId> [--mode audio|text] [--takeover] --yes   create a private 60-second socket URL
+
   keys rotate --confirm          new secret; the old one stops working immediately
 
 AGENTS
@@ -313,6 +317,7 @@ async function main(): Promise<void> {
     args: process.argv.slice(2), allowPositionals: true, strict: false,
     options: {
       ...kitFlags,
+      mode: { type: 'string' }, takeover: { type: 'boolean' },
       ...k6Flags,
       ...callRequestFlags,
       ...knowledgeFlags,
@@ -363,6 +368,7 @@ async function main(): Promise<void> {
 
   if (group === 'keys' && cmd === 'create') { out(await createAccount(bodyFrom(values, { name: s('name'), email: s('email') }), confirmed, s('base-url') || readConfig().base_url)); return; }
   const client = new Nixflex({ apiKey: resolveKey(s('key')), baseUrl: s('base-url') || readConfig().base_url });
+  if (group === 'monitor') { out(await monitorCommand(client, positionals, values)); return; }
   if (isK6(group, cmd)) { out(await k6Command(client, positionals, values, confirmed, () => bodyFrom(values))); return; }
   if (isConversationCommand(group, cmd, a1)) { out(await runConversationCommand(client, positionals, values, bodyFrom(values), confirmed)); return; }
   if (coreGroups.includes(group) || (group === 'keys' && cmd === 'activity')) { out(await coreRead(client, group, cmd, a1, values)); return; }

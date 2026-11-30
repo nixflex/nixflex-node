@@ -2,7 +2,7 @@
 // src/resources/agents.ts
 // ============================================
 import type { HttpClient, RequestOptions } from '../client.js';
-import type { Agent, AgentCreateParams, AgentUpdateParams, AgentDeleteResponse, AgentListParams } from '../types/agents.js';
+import type { Agent, AgentCreateParams, AgentUpdateParams, GuardedAgentUpdate, AgentDeleteResponse, AgentListParams } from '../types/agents.js';
 
 export class Agents {
   constructor(private readonly http: HttpClient) {}
@@ -39,8 +39,8 @@ export class Agents {
 
   /** Update an agent. Send ONLY the fields you want to change - omitted fields
    * keep their values. Active calls are unaffected; new calls use the new config.
-   * Empty/unknown-only updates fail; mixed unknown keys return warnings. */
-  update(agentId: string, params: AgentUpdateParams, opts?: RequestOptions): Promise<Agent> {
+   * Pass a revision and optional voice guard for an atomic save. Legacy mixed unknown fields return warnings. */
+  update(agentId: string, params: AgentUpdateParams | GuardedAgentUpdate, opts?: RequestOptions): Promise<Agent> {
     return this.http.request<Agent>('PUT', `/agents/${encodeURIComponent(agentId)}`, params, undefined, opts);
   }
 

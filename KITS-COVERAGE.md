@@ -1,4 +1,14 @@
-# API coverage on 2 November 2026
+## Live monitor and guarded agent updates · 30 November 2026
+
+| HTTP operation | Node SDK | CLI | Python sync and async | MCP |
+| --- | --- | --- | --- | --- |
+| `GET /v1/monitor/calls` | `monitor.listCalls()` | `monitor calls` | `monitor.list_calls()` | `list_live_calls` |
+| `POST /v1/monitor/calls/:callId/pass` | `monitor.createPass(callId, options)` | `monitor pass <callId> --yes` | `monitor.create_pass(call_id, mode=..., takeover=...)` | Excluded. The result grants live access and an assistant cannot play or publish audio. |
+| `PUT /v1/agents/:id` | `agents.update` | `agents update --body` | `agents.update` | `update_agent` |
+
+All four agent interfaces accept flat guarded edits and the optional `changes` envelope, preserve flag pause ownership and surface the engine’s conflict and validation codes.
+
+## API coverage on 2 November 2026
 
 | Kit | Operations | All public operations | Remaining absent |
 | --- | --- | --- | --- |

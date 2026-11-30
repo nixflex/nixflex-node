@@ -3,13 +3,17 @@
 All signatures come from current public classes. Options include abort/timeout; GET-only bounded retries. New CLI writes require --confirm. SDK mutations require deliberate application authorization; Knowledge also requires an explicit operation key.
 See KNOWLEDGE.md and TEAM-INTEGRATIONS.md for defaults, limits, errors and replacement/patch rules. No personal-session, signing-secret or private provider wrappers are exposed.
 
+A partial monitor list has `complete: false` and null counts. A pass contains `pass`, `expires_in`, `call_id`, `mode`, `takeover` and `socket_url`. Request a fresh pass to reconnect. See the README for guarded agent edits, error recovery and flag pause ownership.
+
 | Resource | Signature |
 | --- | --- |
+| client.monitor | listCalls(opts?: RequestOptions) → Promise<LiveMonitorCalls> |
+| client.monitor | createPass(callId: string, options?: MonitorPassOptions, opts?: RequestOptions) → Promise<MonitorPass> |
 | client.agents | create(params: AgentCreateParams = {}, opts?: RequestOptions): Promise<Agent> |
 | client.agents | list(params: AgentListParams = {}, opts?: RequestOptions): Promise<Agent[]> |
 | client.agents | *iter(pageSize = 100, opts?: RequestOptions): AsyncGenerator<Agent> |
 | client.agents | get(agentId: string, opts?: RequestOptions): Promise<Agent> |
-| client.agents | update(agentId: string, params: AgentUpdateParams, opts?: RequestOptions): Promise<Agent> |
+| client.agents | update(agentId: string, params: AgentUpdateParams or GuardedAgentUpdate, opts?: RequestOptions): Promise<Agent> |
 | client.agents | delete(agentId: string, opts?: RequestOptions): Promise<AgentDeleteResponse> |
 | client.callers | get(phoneNumber: string, callerNumber: string, opts?: RequestOptions): Promise<CallerContextResponse> |
 | client.callers | set(phoneNumber: string, callerNumber: string, params: CallerContextSetParams, opts?: RequestOptions): Promise<CallerContextResponse> |

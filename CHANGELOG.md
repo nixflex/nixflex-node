@@ -1,3 +1,8 @@
+# Unreleased
+
+- Added live call listing and single-use monitor passes to the Node SDK and CLI. CLI pass creation requires confirmation.
+- Agent updates support revision and voice guards, an atomic changes envelope, flag pause ownership and actionable conflict and validation errors.
+
 # 0.11.2 — 2026-11-28
 
 - Docs: clearer README

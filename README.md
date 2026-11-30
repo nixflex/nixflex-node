@@ -39,4 +39,26 @@ A caller lookup can return two different 404 codes. `caller_not_found` means the
 - [Calendar settings](https://docs.nixflex.com/ai-tools/calendar-settings) and [number credentials](https://docs.nixflex.com/ai-tools/number-credentials).
 - [Organisations](https://docs.nixflex.com/guides/developer/organisations) and [Knowledge](https://docs.nixflex.com/guides/developer/knowledge).
 
+## Monitor a live call
+
+On your server, call `await client.monitor.listCalls()` to find a call on a monitor-enabled number. Use `await client.monitor.createPass(callId, {mode: 'text'})` for a transcript, or omit the options for audio. Request `{mode: 'audio', takeover: true}` only when the operator needs to take over. Return the `socket_url` to the authorised listener. Keep the API key on your server and keep the URL out of logs. A pass is single-use and expires in 60 seconds.
+
+From a private terminal, use `nixflex monitor calls` and `nixflex monitor pass <callId> --mode text --yes`. Omitting confirmation previews the request. The confirmed command prints a credential-bearing URL.
+
+## Save agent settings
+
+```js
+const agent = await client.agents.get(agentId);
+await client.agents.update(agentId, {
+  if_revision: agent.settings_revision,
+  changes: { welcome_message: 'How can I help?' },
+});
+```
+
+Use the `settings_revision` from the latest agent read as `if_revision`. Supply `if_voice` to compare the voice fields you read, including an explicit null. Send edits beside the guards or inside `changes`. The envelope requires `if_revision` and places all edits inside `changes`. With agent settings enabled, a guarded save applies every change together. Use the envelope when engine support is uncertain. Engines that cannot apply it refuse the whole save. After a 409 `settings_revision_conflict` or `agent_voice_conflict`, read the agent again and review the edits. A 400 `empty_agent_update` or `invalid_agent_field` asks you to correct the request. Keep the guard on every retry.
+
+For `call_flag_rules`, `paused_by_card: true` requires `paused: true`. Resuming the card lifts only its own pauses. An individually paused flag stays paused.
+
+The signed `call.listening_started` webhook follows the first confirmed audio playback. `call.taken_over` follows the first committed takeover. Each fires once per call per destination URL. The socket signals `call_ended` immediately and the existing `call.completed` webhook follows.
+
 [Package guide](https://docs.nixflex.com/sdks/node) · Developer contact: dev@nixflex.com

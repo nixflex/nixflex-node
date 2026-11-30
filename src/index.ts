@@ -38,7 +38,10 @@ import { WebAgent } from './resources/web-agent.js';
 export * from './types/web-agent.js';
 import { Inbox } from './resources/inbox.js';
 export * from './types/inbox.js';
+export * from './types/monitor.js';
+import { Monitor } from './resources/monitor.js';
 export class Nixflex {
+  readonly monitor: Monitor;
   readonly inbox: Inbox;
   readonly webAgent: WebAgent;
   readonly contacts: Contacts;
@@ -68,6 +71,7 @@ export class Nixflex {
 
   constructor(options: NixflexClientOptions) {
     const http = new HttpClient(options);
+    this.monitor = new Monitor(http);
     this.inbox = new Inbox(http);
     this.webAgent = new WebAgent(http);
     this.contacts = new Contacts(http);
