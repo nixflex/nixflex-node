@@ -1,6 +1,7 @@
 # Unreleased
 
 - Added live call listing and single-use monitor passes to the Node SDK and CLI. CLI pass creation requires confirmation.
+- A full audio pass request (HTTP 409 `audio_seats_full`) is reported once as `NixflexConflictError` with a hint to request text mode. The CLI suggests `--mode text`. Documented the limits of 10 audio and 100 total listeners per call, the 60-second join deadline and that a pass does not reserve a seat.
 - Agent updates support revision and voice guards, an atomic changes envelope, flag pause ownership and actionable conflict and validation errors.
 
 # 0.11.2 — 2026-11-28

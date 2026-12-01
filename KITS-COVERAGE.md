@@ -8,6 +8,17 @@
 
 All four agent interfaces accept flat guarded edits and the optional `changes` envelope, preserve flag pause ownership and surface the engine’s conflict and validation codes.
 
+### Monitor listener limits · 1 December 2026
+
+Each call supports up to 10 audio listeners and 100 listeners in total across audio and text. A pass is a single-use, 60-second join deadline and does not reserve a seat. When the audio seats are taken, row 204 returns HTTP 409 `audio_seats_full`.
+
+| Interface | Full audio seats on row 204 |
+| --- | --- |
+| Node SDK | One request. `NixflexConflictError` with status 409 and code `audio_seats_full`. The message suggests mode `"text"`. |
+| CLI | One request. Exit status 1 with `409 audio_seats_full`. Terminal and `--json` output suggest `--mode text`. |
+| Python sync and async | One request. `NixflexConflictError` with status 409 and code `audio_seats_full`. The message suggests mode `"text"`. |
+| MCP | No pass tool. `list_live_calls` is unchanged because the list response gained no fields. |
+
 ## API coverage on 2 November 2026
 
 | Kit | Operations | All public operations | Remaining absent |

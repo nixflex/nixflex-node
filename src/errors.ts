@@ -133,11 +133,13 @@ export class NixflexConflictError extends NixflexError {
 export class NixflexDoNotContactError extends NixflexConflictError {
   constructor(...args: ConstructorParameters<typeof NixflexError>) { super(...args); this.name = 'NixflexDoNotContactError'; }
 }
-const agentSaveMessages: Readonly<Record<string, string>> = {
+/** Next step appended to the API message of a definite 400/409 refusal. The code and class stay unchanged. */
+const recoveryHints: Readonly<Record<string, string>> = {
   "settings_revision_conflict": "Agent settings changed. Read the latest settings and review your edits before saving.",
   "agent_voice_conflict": "The saved voice changed. Read the latest voice settings before saving.",
   "empty_agent_update": "Supply at least one changed agent setting.",
-  "invalid_agent_field": "Check the rejected agent fields and their values."
+  "invalid_agent_field": "Check the rejected agent fields and their values.",
+  "audio_seats_full": 'Request a new pass with mode "text" to follow the transcript.'
 };
 
 export function errorFromResponse(
@@ -147,8 +149,8 @@ export function errorFromResponse(
   retryAfterSeconds: number,
   mutation = false
 ): NixflexError {
-  if (body?.error && (status === 409 || status === 400) && Object.prototype.hasOwnProperty.call(agentSaveMessages, body.error.code)) {
-    const hint = agentSaveMessages[body.error.code];
+  if (body?.error && (status === 409 || status === 400) && Object.prototype.hasOwnProperty.call(recoveryHints, body.error.code)) {
+    const hint = recoveryHints[body.error.code];
     body = { error: { ...body.error, message: [body.error.message, hint].filter(Boolean).join(' ') } };
   }
   const proof = body?.error?.details;

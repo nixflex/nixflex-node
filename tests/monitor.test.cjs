@@ -4,7 +4,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { promisify } = require('node:util');
 const execFile = promisify(require('node:child_process').execFile);
-const { Nixflex, NixflexConflictError, NixflexInvalidRequestError } = require('../dist/index.cjs');
+const { Nixflex, NixflexConflictError, NixflexInvalidRequestError, NixflexOutcomeUnknownError } = require('../dist/index.cjs');
 
 const key = 'nxf_fixture:nxfs_fixture';
 const revision = 'a'.repeat(24);
@@ -90,6 +90,44 @@ test('agent SDK and CLI retain flat and enveloped edits and never replay an unce
   assert.deepEqual(requests.map(r => r.body),[flat,envelope,envelope]);
   await assert.rejects(client.monitor.createPass('call'), e => e.code === 'outcome_unknown');
   assert.equal(requests.length,4);
+});
+
+test('MON-F2-SEATS-01 full audio seats are a definite 409 audio_seats_full: one request each, text hint in the SDK and both CLI output modes', async t => {
+  const reason = 'Audio seats are full. Text mode is still available.';
+  const code = 'audio_seats_full';
+  // The exact engine refusal: api/monitorPass.js with api/errorHelper.js.
+  const refusal = {error:{type:'conflict', code, message:reason, doc_url:'https://docs.nixflex.com/errors/'+code, details:{}}};
+  const {client, cli, requests} = await fixture(t, () => [409, refusal]);
+  await assert.rejects(client.monitor.createPass('call'), error => {
+    assert.ok(error instanceof NixflexConflictError);
+    assert.ok(!(error instanceof NixflexOutcomeUnknownError));
+    assert.deepEqual([error.status, error.code, error.type, error.requestId], [409, code, 'conflict', 'fixture-id']);
+    assert.equal(error.message, reason + ' Request a new pass with mode "text" to follow the transcript.');
+    assert.equal(error.outcome, undefined);
+    assert.equal(error.safe_to_retry, undefined);
+    return true;
+  });
+  assert.equal(requests.length, 1);
+  await assert.rejects(cli('monitor','pass','call','--yes'), error => {
+    assert.equal(error.code, 1);
+    assert.equal(error.stdout, '');
+    assert.ok(error.stderr.includes('409 ' + code + ': ' + reason));
+    assert.ok(error.stderr.includes('--mode text'));
+    assert.ok(!error.stderr.includes('outcome_unknown'));
+    return true;
+  });
+  assert.equal(requests.length, 2);
+  await assert.rejects(cli('monitor','pass','call','--yes','--json'), error => {
+    const result = JSON.parse(error.stdout).error;
+    assert.equal(error.code, 1);
+    assert.deepEqual([result.status, result.code, result.type], [409, code, 'conflict']);
+    assert.ok(result.message.includes(reason));
+    assert.ok(result.message.includes('--mode text'));
+    assert.equal(result.outcome, undefined);
+    assert.equal(result.safe_to_retry, undefined);
+    return true;
+  });
+  assert.deepEqual(requests, Array(3).fill({method:'POST', path:'/v1/monitor/calls/call/pass', body:{}}));
 });
 
 test('503 monitor_unavailable retains the HTTP cause and makes one pass request per SDK or CLI invocation', async t => {

@@ -583,8 +583,9 @@ async function main(): Promise<void> {
 
 main().catch((e: unknown) => {
   if (e instanceof NixflexError) {
-    if (JSON_MODE) process.stdout.write(JSON.stringify(errorOutput(e), null, 2) + '\n');
-    else process.stderr.write('error ' + (e.status || '') + ' ' + (e.code || '') + ': ' + e.message + (e.docUrl ? '\n  ' + e.docUrl : '') + '\n');
+    const output = errorOutput(e);
+    if (JSON_MODE) process.stdout.write(JSON.stringify(output, null, 2) + '\n');
+    else process.stderr.write('error ' + (e.status || '') + ' ' + (e.code || '') + ': ' + output.error.message + (e.docUrl ? '\n  ' + e.docUrl : '') + '\n');
     // exitCode, not exit(): exit() before stdout has flushed crashes Node on Windows (UV_HANDLE_CLOSING).
     process.exitCode = 1;
     return;

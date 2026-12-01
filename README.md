@@ -41,9 +41,13 @@ A caller lookup can return two different 404 codes. `caller_not_found` means the
 
 ## Monitor a live call
 
-On your server, call `await client.monitor.listCalls()` to find a call on a monitor-enabled number. Use `await client.monitor.createPass(callId, {mode: 'text'})` for a transcript, or omit the options for audio. Request `{mode: 'audio', takeover: true}` only when the operator needs to take over. Return the `socket_url` to the authorised listener. Keep the API key on your server and keep the URL out of logs. A pass is single-use and expires in 60 seconds.
+On your server, call `await client.monitor.listCalls()` to find a call on a monitor-enabled number. Use `await client.monitor.createPass(callId, {mode: 'text'})` for a transcript, or omit the options for audio. Request `{mode: 'audio', takeover: true}` only when the operator needs to take over. Return the `socket_url` to the authorised listener. Keep the API key on your server and keep the URL out of logs.
 
 From a private terminal, use `nixflex monitor calls` and `nixflex monitor pass <callId> --mode text --yes`. Omitting confirmation previews the request. The confirmed command prints a credential-bearing URL.
+
+Each call supports up to **10 audio listeners** and **100 listeners in total** across audio and text. A pass is single-use and gives the listener 60 seconds to join. Once connected, the session continues past that deadline while its lease and permission remain valid. A pass does not reserve a seat.
+
+When all 10 audio seats are taken, an audio pass request returns HTTP 409 `audio_seats_full`. This is a definite refusal and no pass was issued. The SDK sends one request and raises `NixflexConflictError` with `status` `409` and `code` `audio_seats_full`. It is never reported as `outcome_unknown`. To follow the transcript, request a fresh pass with `client.monitor.createPass(callId, {mode: 'text'})`. The CLI exits with status 1, prints the message and suggests `--mode text`. If the last audio seat fills after a pass was issued, `/monitor/listen` sends an `error` event with the same code and closes. The 100-listener total still applies to text passes.
 
 Monitor pass creation is a write. If the API returns HTTP 503 with `monitor_unavailable`, the SDK sends one request and raises `NixflexOutcomeUnknownError`. Its `status` is `503`, its `code` is `outcome_unknown`, and `details.original_code` is `monitor_unavailable`. Check the call before requesting a fresh pass. The default API key limit is 300 requests per minute. The CLI exits with status 1 and reports `503 outcome_unknown`. Use `--json` to see `details.original_code`.
 
