@@ -38,7 +38,7 @@ export interface AgentWarning { code: 'unknown_fields'; fields: string[]; messag
 
 /** Parameters for creating an agent. Every field is optional - the API has
  * sensible defaults for all of them. `name` is the only one recommended. */
-export interface AgentCreateParams extends AgentContractSettings {
+export interface AgentCreateParams extends AgentContractSettings, AgentActionSettings {
   /** Display name (max 200 chars). Default "Untitled Agent". */
   name?: string;
   /** Instructions: 3,000 canonical tokens with Knowledge enabled (100,000-character intake bound); legacy mode 16,000 characters. Changed/new prompts are checked by the server; unchanged same-agent prompts may be grandfathered. */
@@ -113,25 +113,47 @@ export interface AgentCallFlagRule {
 }
 export type AgentVoiceGuard = Partial<Record<'voice_key' | 'voice_id' | 'language' | 'voice_route_key' |
   'backup_voice_key' | 'backup_voice_route_key' | 'voice_pair_version', string | number | null>>;
+export interface AgentTransferDestination {
+  id: string;
+  label: string;
+  number: string;
+  when: string;
+}
+
+export interface AgentTransferWindow {
+  days: Array<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'>;
+  start_minutes: number;
+  end_minutes: number;
+}
+
+export type AgentTransferPolicy = { connect_line?: string } & (
+  | { enabled: false; destinations?: AgentTransferDestination[]; window?: AgentTransferWindow | null; closed_reply?: string }
+  | ({ enabled: true; destinations: [AgentTransferDestination, ...AgentTransferDestination[]] } & (
+    | { window?: null; closed_reply?: string }
+    | { window: AgentTransferWindow; closed_reply: string }
+  ))
+);
+
+export type AgentPhoneMenuPolicy =
+  | { enabled: false; on_menu?: 'get_through' | 'hang_up'; rules?: string }
+  | { enabled: true; on_menu: 'hang_up'; rules?: string }
+  | { enabled: true; on_menu: 'get_through'; rules: string };
+
+type ReminderCount = 0 | 1 | 2 | 3;
 export interface AgentActionSettings {
-  transfer_policy?: {
-    enabled: boolean;
-    destinations?: Array<{ id: string; label: string; number: string; when: string }>;
-    connect_line?: string;
-    window?: { days: Array<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'>; start_minutes: number; end_minutes: number } | null;
-    closed_reply?: string;
-  } | null;
-  phone_menu_policy?: { enabled: boolean; on_menu?: 'get_through' | 'hang_up'; rules?: string } | null;
-  silence_reminder?: { enabled: boolean; max_count?: number } | null;
+  transfer_policy?: AgentTransferPolicy | null;
+  phone_menu_policy?: AgentPhoneMenuPolicy | null;
+  silence_reminder?: { enabled: false; max_count?: ReminderCount } | { enabled: true; max_count: ReminderCount } | null;
   allow_caller_wait?: boolean | null;
   caller_wait_rules?: string | null;
   end_call_rules?: string | null;
   incall_sms_policy?: { rules: string } | null;
-  call_screening?: { enabled: boolean; business_name?: string; public_reason?: string } | null;
+  call_screening?: { enabled: false; business_name?: string; public_reason?: string }
+    | { enabled: true; business_name: string; public_reason: string } | null;
   call_flag_rules?: AgentCallFlagRule[] | null;
   webhook_events?: Array<'call.started' | 'call.completed' | 'call.bookings' | 'call.flagged'> | null;
 }
-export interface AgentSettingsChanges extends AgentCreateParams, AgentActionSettings {
+export interface AgentSettingsChanges extends AgentCreateParams {
   voice_route_key?: string | null;
   backup_voice_key?: string | null;
   backup_voice_route_key?: string | null;

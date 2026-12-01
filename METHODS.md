@@ -3,6 +3,8 @@
 All signatures come from current public classes. Options include abort/timeout; GET-only bounded retries. New CLI writes require --confirm. SDK mutations require deliberate application authorization; Knowledge also requires an explicit operation key.
 See KNOWLEDGE.md and TEAM-INTEGRATIONS.md for defaults, limits, errors and replacement/patch rules. No personal-session, signing-secret or private provider wrappers are exposed.
 
+Monitor pass creation is a write. If the API returns HTTP 503 with `monitor_unavailable`, the SDK sends one request and raises `NixflexOutcomeUnknownError`. Its `status` is `503`, its `code` is `outcome_unknown`, and `details.original_code` is `monitor_unavailable`. Check the call before requesting a fresh pass. The default API key limit is 300 requests per minute. The CLI exits with status 1 and reports `503 outcome_unknown`. Use `--json` to see `details.original_code`.
+
 A partial monitor list has `complete: false` and null counts. A pass contains `pass`, `expires_in`, `call_id`, `mode`, `takeover` and `socket_url`. Request a fresh pass to reconnect. See the README for guarded agent edits, error recovery and flag pause ownership.
 
 | Resource | Signature |

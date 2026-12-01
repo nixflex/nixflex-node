@@ -45,6 +45,8 @@ On your server, call `await client.monitor.listCalls()` to find a call on a moni
 
 From a private terminal, use `nixflex monitor calls` and `nixflex monitor pass <callId> --mode text --yes`. Omitting confirmation previews the request. The confirmed command prints a credential-bearing URL.
 
+Monitor pass creation is a write. If the API returns HTTP 503 with `monitor_unavailable`, the SDK sends one request and raises `NixflexOutcomeUnknownError`. Its `status` is `503`, its `code` is `outcome_unknown`, and `details.original_code` is `monitor_unavailable`. Check the call before requesting a fresh pass. The default API key limit is 300 requests per minute. The CLI exits with status 1 and reports `503 outcome_unknown`. Use `--json` to see `details.original_code`.
+
 ## Save agent settings
 
 ```js

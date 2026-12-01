@@ -92,6 +92,33 @@ test('agent SDK and CLI retain flat and enveloped edits and never replay an unce
   assert.equal(requests.length,4);
 });
 
+test('503 monitor_unavailable retains the HTTP cause and makes one pass request per SDK or CLI invocation', async t => {
+  const {client, cli, requests} = await fixture(t, () => [503, {error:{code:'monitor_unavailable', message:'Monitor service temporarily unavailable.'}}]);
+  await assert.rejects(client.monitor.createPass('call'), error => {
+    assert.equal(error.status, 503);
+    assert.equal(error.code, 'outcome_unknown');
+    assert.equal(error.details.original_code, 'monitor_unavailable');
+    assert.equal(error.safe_to_retry, false);
+    return true;
+  });
+  assert.equal(requests.length, 1);
+  await assert.rejects(cli('monitor','pass','call','--yes'), error => {
+    assert.equal(error.code, 1);
+    assert.equal(error.stdout, '');
+    assert.match(error.stderr, /503 outcome_unknown: Outcome unknown - check before retrying/);
+    return true;
+  });
+  assert.equal(requests.length, 2);
+  await assert.rejects(cli('monitor','pass','call','--yes','--json'), error => {
+    const body = JSON.parse(error.stdout).error;
+    assert.equal(error.code, 1);
+    assert.deepEqual([body.status, body.code, body.details.original_code, body.safe_to_retry],
+      [503, 'outcome_unknown', 'monitor_unavailable', false]);
+    return true;
+  });
+  assert.deepEqual(requests, Array(3).fill({method:'POST',path:'/v1/monitor/calls/call/pass',body:{}}));
+});
+
 test('monitor pass keeps each definite engine refusal and never retries the write', async t => {
   const cases = [[400,"invalid_call_id"],[400,"invalid_mode"],[400,"invalid_request"],[403,"api_key_required"],[403,"monitor_disabled"],[403,"takeover_disabled"],[404,"call_not_live"],[409,"call_ended"],[429,"rate_limit_exceeded"]];
   let refusal;
