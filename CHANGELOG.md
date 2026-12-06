@@ -1,4 +1,4 @@
-# Unreleased
+# 0.12.0 — 2026-12-06
 
 - Node and CLI support blocks on one business number or all numbers. List effective blocks with opaque cursors, see scope separately from STOP evidence and preview the exact sender before changing an owner entry.
 
