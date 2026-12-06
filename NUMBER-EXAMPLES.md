@@ -116,3 +116,25 @@ function parseBookingEvent(verifiedEvent) {
 ```
 
 No MCP webhook-receiver tool is registered. Booking required keys: action, booking_uid, start, end, attendee_name, attendee_email, service, timezone. Preserve null; service can be numeric. Never count internal already_exists lookups as mutations.
+
+## Contact blocks by business number
+
+A STOP received on one number blocks calls and texts from that number. Do not switch senders to bypass an objection. Existing all-number blocks still apply. Check the relevant channel as well as the separate `all` channel bucket.
+
+The field `business_number` tells you which sender is blocked. The field `opted_out_business_number` records where the message arrived. For one owned sender, use `scope=effective` to include all-number blocks. A sender alone filters keyword evidence. Use `business_number=all` to list only global entries. Keep filters unchanged and pass each opaque `next_cursor` back as `after` until null. The same recipient can occur on both sides of a page boundary.
+
+```js
+const filter = { business_number: '+12025550101', scope: 'effective' };
+const page = await client.contacts.list(filter);
+if (page.next_cursor) await client.contacts.list({ ...filter, after: page.next_cursor });
+```
+
+```powershell
+nixflex contacts list --business-number +12025550101 --effective
+nixflex contacts add --body '@numbers.json' --business-number +12025550101
+nixflex contacts remove --body '@number.json' --business-number +12025550101
+```
+
+For add, use `{"phone_numbers":["+12025550100"]}`. For remove, use `{"phone_number":"+12025550100"}`. Both commands preview without sending. Review the recipients, channel and scope before adding `--confirm`. In Node, use the same objects with `client.contacts.add` and `client.contacts.remove`, setting `business_number` inside the object.
+
+Omitting the sender on a write targets all numbers. List filters never change this default. A locked STOP cannot be removed. After an uncertain write, check the list before deciding what to do. Never retry automatically.

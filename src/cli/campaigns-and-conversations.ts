@@ -1,7 +1,8 @@
 import type Nixflex from '../index.js';
+import type { ContactListQuery } from '../types/contacts.js';
 
 export const conversationGroups = ['contacts', 'web-agent', 'inbox'];
-export const conversationFlags = Object.fromEntries(['channel', 'after', 'archived', 'unread', 'before-id', 'thread', 'number']
+export const conversationFlags = Object.fromEntries(['channel', 'after', 'business-number', 'scope', 'source', 'archived', 'unread', 'before-id', 'thread', 'number']
   .map(key => [key, { type: 'string' as const }]));
 export const conversationHelp = `
 CAMPAIGNS AND CONVERSATIONS
@@ -14,9 +15,12 @@ CAMPAIGNS AND CONVERSATIONS
   sms campaigns consent <id> --body @consent.json --confirm
   sms campaigns resume <id> --confirm      one page only; may send real texts
   contacts preview --body @preview.json    advisory, not permission to contact
-  contacts list [--channel all|voice|sms] [--after NUMBER]   separate buckets, 200/page
-  contacts add --body @numbers.json --confirm
-  contacts remove --body @number.json --confirm   may enable scheduled outreach
+  contacts list [--channel all|voice|sms] [--business-number all|+E164] [--after CURSOR]
+      --effective with +E164 includes that sender and all-number blocks. A number alone filters keyword evidence.
+      --source owner|sms_optout|ai_optout|attributed|registry|support   200/page per channel bucket
+  contacts add --body @numbers.json [--business-number all|+E164] [--confirm]
+  contacts remove --body @number.json [--business-number all|+E164] [--confirm]
+      Omit --confirm to preview. Default: All my numbers. Removal may enable scheduled outreach.
   web-agent get <number>
   web-agent update <number> --body @settings.json --confirm   string revision, full appearance
   inbox list <sms|web> <number> [--archived true|false] [--unread true|false]
@@ -62,9 +66,48 @@ export async function runConversationCommand(c: Nixflex, pos: string[], values: 
   }
   if (group === 'contacts') {
     if (cmd === 'preview') return c.contacts.preview(body as never);
-    if (cmd === 'list') return c.contacts.list({ channel: str('channel') as never, after: str('after') });
-    if (cmd === 'add') return write(() => c.contacts.add(body as never));
-    if (cmd === 'remove') return write(() => c.contacts.remove(body as never));
+    if (cmd === 'list' || cmd === 'add' || cmd === 'remove') {
+      const read = cmd === 'list';
+      const flags = ['business-number', 'channel', 'key', 'base-url', 'json',
+        ...(read ? ['after', 'scope', 'source', 'effective'] : ['body', 'set', 'yes', 'confirm'])];
+      if (pos.length !== 2 || Object.keys(values).some(key => !flags.includes(key)))
+        throw new Error('Unexpected contacts option. Use --business-number all or an owned +E164 number.');
+      if ([values.confirm, values.yes, values.effective].some(v => v !== undefined && typeof v !== 'boolean'))
+        throw new Error('Use --confirm, --yes or --effective without a value.');
+      const selection = { ...body };
+      if (!read && Object.keys(body).some(key => !['business_number', 'channel', cmd === 'add' ? 'phone_numbers' : 'phone_number'].includes(key)))
+        throw new Error('Unexpected contact field. Use business_number for the block scope.');
+      for (const key of ['channel', 'business_number']) {
+        const flag = str(key.replace('_', '-'));
+        if (flag === undefined) continue;
+        if (key in body && body[key] !== flag) throw new Error('Conflicting ' + key + ' in body and flags.');
+        selection[key] = flag;
+      }
+      if (selection.channel !== undefined && !['all', 'voice', 'sms'].includes(String(selection.channel)))
+        throw new Error('Use channel all, voice or sms.');
+      const sender = selection.business_number;
+      const phone = (v: unknown) => typeof v === 'string' && /^\+[1-9]\d{6,14}$/.test(v);
+      if (sender !== undefined && sender !== 'all' && !phone(sender)) throw new Error('Use all or an owned E.164 business number.');
+      if (read) {
+        if (str('scope') !== undefined && str('scope') !== 'effective') throw new Error('Use --scope effective or omit it.');
+        const effective = values.effective || str('scope');
+        if (effective && !phone(sender)) throw new Error('--effective requires one --business-number +E164.');
+        return c.contacts.list({ ...selection, after: str('after'), source: str('source'),
+          scope: effective ? 'effective' : undefined } as ContactListQuery);
+      }
+      const numbers = cmd === 'add' ? body.phone_numbers : [body.phone_number];
+      if (!Array.isArray(numbers) || !numbers.length || numbers.length > 1000 || !numbers.every(phone))
+        throw new Error('Supply E.164 recipients in phone_numbers for add or phone_number for remove.');
+      if (!confirmed) return {
+        confirmation_required: true,
+        confirmation: (cmd === 'add' ? 'Block ' : 'Remove block for ') + numbers.join(', ') + ' on: ' +
+          (sender === undefined || sender === 'all' ? 'All my numbers' : sender),
+        channel: selection.channel ?? 'all',
+        hint: (cmd === 'remove' ? 'Removal may enable scheduled outreach. ' : '') +
+          'No request sent. Add --confirm only for this change. Never repeat an uncertain write.',
+      };
+      return cmd === 'add' ? c.contacts.add(selection as never) : c.contacts.remove(selection as never);
+    }
   }
   if (group === 'web-agent') {
     const number = required(a1, 'number');

@@ -322,7 +322,7 @@ async function main(): Promise<void> {
       ...callRequestFlags,
       ...knowledgeFlags,
       ...coreFlags,
-      ...conversationFlags,
+      ...conversationFlags, effective: { type: 'boolean' },
       output: { type: 'string' },
       ...agentListFlags,
       ...callReadFlags,
@@ -370,7 +370,18 @@ async function main(): Promise<void> {
   const client = new Nixflex({ apiKey: resolveKey(s('key')), baseUrl: s('base-url') || readConfig().base_url });
   if (group === 'monitor') { out(await monitorCommand(client, positionals, values)); return; }
   if (isK6(group, cmd)) { out(await k6Command(client, positionals, values, confirmed, () => bodyFrom(values))); return; }
-  if (isConversationCommand(group, cmd, a1)) { out(await runConversationCommand(client, positionals, values, bodyFrom(values), confirmed)); return; }
+  if (isConversationCommand(group, cmd, a1)) {
+    const result = await runConversationCommand(client, positionals, values, bodyFrom(values), confirmed);
+    if (!JSON_MODE && group === 'contacts' && cmd === 'list') {
+      const page = result as import('../types/contacts.js').ContactListResponse;
+      table(page.entries.map(entry => ({ recipient: entry.phone_number,
+        scope: entry.business_number === 'all' ? 'All my numbers' : entry.business_number ?? 'Unknown',
+        channel: entry.channel, source: entry.source, locked: entry.removal_locked,
+        received_on: entry.opted_out_business_number, created_at: entry.created_at })));
+      if (page.next_cursor) process.stdout.write('next_cursor  ' + page.next_cursor + '\n');
+    } else out(result);
+    return;
+  }
   if (coreGroups.includes(group) || (group === 'keys' && cmd === 'activity')) { out(await coreRead(client, group, cmd, a1, values)); return; }
   if (group === 'knowledge') { out(await knowledgeCommand(client, positionals, values, bodyFrom(values), confirmed)); return; }
   if (group === 'integrations') { out(await integrationsCommand(client, positionals, bodyFrom(values), confirmed)); return; }
