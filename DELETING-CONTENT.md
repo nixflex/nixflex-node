@@ -48,3 +48,7 @@ except NixflexServerError as error:
     else:
         raise
 ```
+
+## Erase one archived caller
+
+In a caller export, a retired record can carry `archive_id`. Use the UUID and both numbers from that same row. Leaving the selector out targets the ordinary record. A malformed UUID returns 400 `invalid_id`. A missing or inaccessible archive returns 404 `caller_not_found`. Never omit a failed selector and retry. Check a fresh export after any uncertain write. Deleting retained call content separately clears that call’s saved flags.

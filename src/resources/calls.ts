@@ -9,7 +9,21 @@ import { prepareOutboundCall, createOutboundRequest, readCallBookings, readOutbo
 import type { OutboundRequestReceipt } from '../types/call-requests.js';
 import { contentDeleteId } from '../content-delete.js';
 
+import { checkId, flagQuery } from '../call-flags.js';
+import type { CallFlagFilters, CallFlagPage, CallFlagsSeen, VoiceRecipientPage } from '../types/calls.js';
+
 export class Calls {
+  /** One row per call. Reading leaves the account-wide unseen count alone. */
+  listFlags(filters: CallFlagFilters = {}, opts?: RequestOptions): Promise<CallFlagPage> {
+    return this.http.request('GET', '/calls/flags', undefined, flagQuery(filters), opts);
+  }
+
+  /** Idempotently mark every match on this call seen across the account. */
+  markFlagsSeen(callId: string, opts?: RequestOptions): Promise<CallFlagsSeen> {
+    checkId(callId);
+    return this.http.request('POST', '/calls/flags/seen', { call_id: callId }, undefined, opts);
+  }
+
   constructor(private readonly http: HttpClient) {}
   /** Generate a UUID locally before sending; save and reuse the returned body unchanged. */
   prepare(params: OutboundCallParams) { return prepareOutboundCall(params); }
@@ -95,6 +109,13 @@ import type { BatchCampaignParams, BatchCreateResponse, BatchLaunchResponse, Cam
 
 import type * as CampaignControls from '../types/campaign-controls.js';
 export class Campaigns {
+  recipients(id: string, page: { limit?: number; recipient_cursor?: string } = {}, opts?: RequestOptions): Promise<VoiceRecipientPage> {
+    checkId(id);
+    if (id === '.' || id === '..') throw new TypeError('Invalid campaign ID.');
+    return this.http.request('GET', '/campaigns/' + encodeURIComponent(id), undefined,
+      { include: 'recipients', limit: page.limit, recipient_cursor: page.recipient_cursor }, opts);
+  }
+
   /** Cancel waiting work, end running calls and hide the campaign. History and used
    * charges remain; no refund. Owner/Admin only. 503 hangup_pending is queued.
    * Missing/foreign is 404. One DELETE; never automatically repeated. */

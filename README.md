@@ -68,3 +68,18 @@ For `call_flag_rules`, `paused_by_card: true` requires `paused: true`. Resuming 
 The signed `call.listening_started` webhook follows the first confirmed audio playback. `call.taken_over` follows the first committed takeover. Each fires once per call per destination URL. The socket signals `call_ended` immediately and the existing `call.completed` webhook follows.
 
 [Package guide](https://docs.nixflex.com/sdks/node) · Developer contact: dev@nixflex.com
+
+## Review flagged calls
+
+```js
+const page = await client.calls.listFlags({ call_id: ["call_42", "call_43"], seen: false });
+if (page.has_more) console.log(page.offset + page.data.length);
+```
+
+After an authorised review use `await client.calls.markFlagsSeen("call_42")`. The CLI equivalents are `nixflex calls flags list --call-id call_42 --call-id call_43 --seen false --json` and `nixflex calls flags seen --call-id call_42`. Check voice outcomes with `client.campaigns.recipients(id)` or `nixflex campaigns recipients ID --json`. For one archived caller pass `{ archive_id: uuid }` as the third argument to `client.callers.delete`, or add `--archive-id UUID` before confirming in the CLI.
+
+For a signed event use `verifyWebhookSignature(rawBytes, signatureHeader, signingSecret)` before parsing it as `CallFlaggedEvent`.
+
+Each row represents one call, even with several matches. `total` follows the filters. `unseen` covers the whole account. Reads never mark a call seen. A seen write applies to everyone and can be repeated for the same call. See [signed delivery and reconciliation](https://docs.nixflex.com/api-reference/call-flagged).
+
+A recording can be `carrier_unconfirmed`. Check again later. A blocked campaign recipient returns `failed`, `reason: "do_not_contact"`, `status_label: "Not sent - do not contact"` and a null hold reason. That outcome is final for this launch. Keep it separate from credit or time holds and unknown carrier outcomes.

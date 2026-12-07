@@ -102,3 +102,13 @@ This returns a UUID and sends nothing. Retain it with the exact inputs. After ex
 ```
 
 RETURNED-UUID/KNOWN-CALL-ID are placeholders, not valid values to execute. Unknown/pending means investigate, never allocate a replacement ID. Two new tools bring MCP to 96; the 19 approved Knowledge tools and all earlier exclusions stay in this same install.
+
+## Review a matched call
+
+Set an agent rule with `id`, `label`, `watch_for` and `enabled: true`. Include `call.flagged` in the agent’s saved `webhook_events` alongside the other events you want. Verify the timestamp and HMAC-SHA256 signature over the timestamp, a dot and the original bytes. Reject stale or invalid signatures before parsing.
+
+```json
+{"event":"call.flagged","call_id":"call_42","agent_id":"agent_7","flags":[{"id":"callback","label":"Wants a callback"}]}
+```
+
+Store once per account, event and call. Repeated delivery is possible. A changed URL, opt-out or deletion can stop a pending send. A missing event is inconclusive. Fetch the call by ID with the same account and honour erased content. Use [flag pages](https://docs.nixflex.com/api-reference/calls/flags) to reconcile. A history or detail projection omits `call_flags`. A default call row may include it or null.

@@ -33,8 +33,11 @@ export class Callers {
   }
 
   /** Erase the whole record for this caller on this number - yours and the engine's. */
-  delete(phoneNumber: string, callerNumber: string, opts?: RequestOptions): Promise<CallerContextDeleteResponse> {
-    return this.http.request('DELETE', `/phone-numbers/${enc(phoneNumber)}/callers/${enc(callerNumber)}`, undefined, undefined, opts);
+  delete(phoneNumber: string, callerNumber: string, opts?: RequestOptions & { archive_id?: string }): Promise<CallerContextDeleteResponse> {
+    const archive = opts?.archive_id;
+    if (archive !== undefined && (typeof archive !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(archive)))
+      throw new TypeError('Use the archive_id from the caller export.');
+    return this.http.request('DELETE', `/phone-numbers/${enc(phoneNumber)}/callers/${enc(callerNumber)}`, undefined, { archive_id: archive }, opts);
   }
 
   /** Up to 1,000 rows in one request. Every row is validated before any is

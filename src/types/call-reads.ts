@@ -32,7 +32,7 @@ export interface CallHistoryPage {
   filters: Record<string, string | null>; limit: number; offset: number;
   has_more: boolean; next_cursor: string | null;
 }
-export type RecordingStatus = 'available' | 'pending' | 'expired' | 'customer_bucket' | 'not_recorded' | 'unknown' | 'unavailable' | 'pending_deletion';
+export type RecordingStatus = 'available' | 'pending' | 'expired' | 'customer_bucket' | 'not_recorded' | 'unknown' | 'carrier_unconfirmed' | 'unavailable' | 'pending_deletion';
 export interface CallRecording { call_id: string; status: RecordingStatus; url: string | null; expires_at: string | null }
 export interface CallBilling {
   call_id: string; status: 'settled' | 'pending' | 'unknown' | 'not_started'; currency: 'USD';

@@ -44,6 +44,7 @@ export interface CallerContextResponse {
 }
 
 export interface CallerContextDeleteResponse {
+  archive_id?: string;
   phone_number: string;
   caller_number: string;
   deleted: true;

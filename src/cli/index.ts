@@ -230,6 +230,10 @@ AGENTS
 CALLS
   calls create --agent ID --to +44... --prompt TEXT|@file [--from +44...] [--var k=v ...] [--wait] [--timeout S]
   calls list [--limit N] [--agent ID]
+  calls flags list [--flag ID] [--agent ID] [--call-id ID ...] [--seen true|false]
+                   [--since ISO] [--until ISO] [--limit 1..50] [--offset 0..1000000]
+  calls flags seen --call-id ID   marks the call seen account-wide
+  campaigns recipients <id> [--limit 1..500] [--recipient-cursor UUID]
   calls get <call_id>
   calls history [--number +44...] [--outcome failed] [--period month] [--cursor CURSOR]
   calls read <call_id>            nullable detail, including retained metadata
@@ -261,7 +265,7 @@ CALLERS (caller context)
   callers get <your_number> <caller_number>
   callers set <your_number> <caller_number> [--name] [--email] [--phone] [--location] [--reference] [--preference]
   callers import <your_number> <file.csv>   columns: caller_number, name, email, phone, location, reference_id, preference
-  callers delete <your_number> <caller_number> --confirm
+  callers delete <your_number> <caller_number> [--archive-id UUID] --confirm
 
 SMS
   sms send --agent ID --from +44... --to +44... --message TEXT
@@ -326,6 +330,8 @@ async function main(): Promise<void> {
       output: { type: 'string' },
       ...agentListFlags,
       ...callReadFlags,
+      flag: { type: 'string' }, seen: { type: 'string' }, 'call-id': { type: 'string', multiple: true },
+      'archive-id': { type: 'string' },
       'mcp-local': { type: 'string' },
       json: { type: 'boolean' }, key: { type: 'string' }, 'base-url': { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
       confirm: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' }, limit: { type: 'string' }, status: { type: 'string' },
@@ -436,6 +442,38 @@ async function main(): Promise<void> {
 
   // --- calls ---
   if (group === 'calls') {
+    if (cmd === 'flags') {
+      const ids = values['call-id'] as string[] | undefined;
+      const allowed = ['key', 'base-url', 'json', 'call-id'];
+      if (a1 === 'list') allowed.push('flag', 'agent', 'since', 'until', 'seen', 'limit', 'offset');
+      if (positionals.length !== 3 || Object.keys(values).some(k => !allowed.includes(k)))
+        fail('Use calls flags list with supported filters or calls flags seen --call-id ID.');
+      if (a1 === 'seen') {
+        if (ids?.length !== 1) fail('Supply exactly one --call-id ID.');
+        out(await client.calls.markFlagsSeen(ids[0]));
+        return;
+      }
+      if (a1 !== 'list') fail('calls flags: list | seen');
+      const seen = s('seen');
+      if (seen !== undefined && seen !== 'true' && seen !== 'false') fail('Use --seen true or --seen false.');
+      const decimal = (key: string) => {
+        const value = s(key);
+        if (value === undefined) return undefined;
+        if (!/^(0|[1-9]\d*)$/.test(value)) fail('Expected a decimal integer for --' + key);
+        return Number(value);
+      };
+      const page = await client.calls.listFlags({ call_id: ids, flag: s('flag'), agent: s('agent'),
+        since: s('since'), until: s('until'), seen: seen === undefined ? undefined : seen === 'true',
+        limit: decimal('limit'), offset: decimal('offset') });
+      if (JSON_MODE) out(page);
+      else {
+        const clean = (v: string) => v.replace(/[\x00-\x1f\x7f-\x9f]/g, ' ');
+        table(page.data.map(r => ({ call_id: clean(r.call_id), created_at: r.created_at,
+          flags: r.call_flags.matches.map(f => clean(f.label)).join(', '), seen: r.call_flags.seen })));
+        kv({ total: page.total, unseen: page.unseen, has_more: page.has_more });
+      }
+      return;
+    }
     if (['bookings','outboundRequest'].includes(cmd)) { out(await callRequestRead(client,cmd,a1)); return; }
     if (['history','read','recording'].includes(cmd)) { out(await callRead(client, cmd, a1, values)); return; }
     if (cmd === 'create') {
@@ -471,6 +509,11 @@ async function main(): Promise<void> {
 
   // --- campaigns (voice batch) ---
   if (group === 'campaigns') {
+    if (cmd === 'recipients') {
+      if (!a1 || s('message-cursor') !== undefined) fail('campaigns recipients <id> [--limit N] [--recipient-cursor UUID]');
+      out(await client.campaigns.recipients(a1, smsPage(values)));
+      return;
+    }
     if (cmd === 'delete') { out(await deleteCampaign(client, a1, confirmed)); return; }
     if (cmd === 'create') {
       const body = bodyFrom(values, { agent_id: s('agent'), from_number: s('from'), prompt: textOrFile(s('prompt')), name: s('name') });
@@ -541,7 +584,15 @@ async function main(): Promise<void> {
       out({ phone_number: a1, imported, rows: rows.length }); return;
     }
     if (cmd === 'delete') {
-      if (!a1 || !a2) fail('callers delete <your_number> <caller_number> --confirm');
+      if (!a1 || !a2) fail('callers delete <your_number> <caller_number> [--archive-id UUID] --confirm');
+      if (positionals.length !== 4 || Object.keys(values).some(k => !['key','base-url','confirm','yes','json','archive-id'].includes(k)))
+        fail('Check both numbers and use --archive-id UUID for archived callers.');
+      const archive_id = s('archive-id');
+      if (archive_id !== undefined) {
+        if (!confirmed) { out({ would_delete: 'Archived caller only', archive_id, phone_number: a1, caller_number: a2, hint: 'Review the export and add --confirm.' }); return; }
+        out(await client.callers.delete(a1, a2, { archive_id }));
+        return;
+      }
       if (!(await preview('caller ' + a2 + ' on ' + a1, async () => (await client.callers.get(a1, a2)).caller.context))) return;
       out(await client.callers.delete(a1, a2)); return;
     }

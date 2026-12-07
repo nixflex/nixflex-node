@@ -10,6 +10,7 @@ export type CallerSentiment = 'happy' | 'neutral' | 'frustrated';
 
 /** Legacy call record. Retention/unfinished work can leave fields null or absent. */
 export interface Call {
+  call_flags?: CallFlags | null;
   call_id: string;
   agent_id: string | null;
   call_direction: CallDirection | null;
@@ -180,4 +181,32 @@ export interface CallDeleteAllResponse {
   calls_deleted: number;
   recordings_deleted: number;
   sms_deleted: number;
+}
+
+export interface CallFlagMatch { id: string; label: string }
+export interface CallFlags { matches: CallFlagMatch[]; seen: boolean }
+export interface CallFlagFilters {
+  flag?: string; agent?: string; call_id?: string | readonly string[];
+  since?: string; until?: string; seen?: boolean; limit?: number; offset?: number;
+}
+export interface FlaggedCall {
+  call_id: string; agent_id: string | null; agent_name: string | null;
+  created_at: string | null; number: string | null; caller_name: string | null;
+  duration_ms: number | null; call_summary: string | null; call_flags: CallFlags;
+}
+export interface CallFlagPage {
+  data: FlaggedCall[]; total: number; unseen: number; limit: number; offset: number; has_more: boolean;
+}
+export interface CallFlagsSeen { call_id: string; seen: true }
+/** Verify the signature on the original bytes before trusting this event. */
+export interface CallFlaggedEvent {
+  event: 'call.flagged'; call_id: string; agent_id: string; flags: CallFlagMatch[];
+}
+export interface CampaignRecipientOutcome {
+  status: string; reason?: string | null; status_label?: string | null; hold_reason?: string | null;
+}
+export interface VoiceRecipientPage {
+  campaign: Record<string, unknown>;
+  recipients: (CampaignRecipientOutcome & { id: string; phone_number: string; call_id: string | null })[];
+  pagination: { recipient_cursor: string | null };
 }

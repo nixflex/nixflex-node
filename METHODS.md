@@ -1,6 +1,6 @@
 # Node public method signatures
 
-All signatures come from current public classes. Options include abort/timeout; GET-only bounded retries. New CLI writes require --confirm. SDK mutations require deliberate application authorization; Knowledge also requires an explicit operation key.
+All signatures come from current public classes. Options include abort/timeout; GET-only bounded retries. The explicit calls flags seen command changes shared state. Destructive previews still require --confirm. SDK mutations require deliberate application authorization; Knowledge also requires an explicit operation key.
 See KNOWLEDGE.md and TEAM-INTEGRATIONS.md for defaults, limits, errors and replacement/patch rules. No personal-session, signing-secret or private provider wrappers are exposed.
 
 Each call supports up to **10 audio listeners** and **100 listeners in total** across audio and text. A pass is single-use and gives the listener 60 seconds to join. Once connected, the session continues past that deadline while its lease and permission remain valid. A pass does not reserve a seat. When all 10 audio seats are taken, an audio pass request returns HTTP 409 `audio_seats_full`. This is a definite refusal and no pass was issued. The SDK sends one request and raises `NixflexConflictError` with `status` `409` and `code` `audio_seats_full`. It is never reported as `outcome_unknown`. To follow the transcript, request a fresh pass with `client.monitor.createPass(callId, {mode: 'text'})`. The CLI exits with status 1, prints the message and suggests `--mode text`. If the last audio seat fills after a pass was issued, `/monitor/listen` sends an `error` event with the same code and closes. The 100-listener total still applies to text passes.
@@ -21,10 +21,13 @@ A partial monitor list has `complete: false` and null counts. A pass contains `p
 | client.agents | delete(agentId: string, opts?: RequestOptions): Promise<AgentDeleteResponse> |
 | client.callers | get(phoneNumber: string, callerNumber: string, opts?: RequestOptions): Promise<CallerContextResponse> |
 | client.callers | set(phoneNumber: string, callerNumber: string, params: CallerContextSetParams, opts?: RequestOptions): Promise<CallerContextResponse> |
-| client.callers | delete(phoneNumber: string, callerNumber: string, opts?: RequestOptions): Promise<CallerContextDeleteResponse> |
+| client.callers | delete(phoneNumber: string, callerNumber: string, opts?: RequestOptions & { archive_id?: string }): Promise<CallerContextDeleteResponse> |
 | client.callers | import(phoneNumber: string, callers: CallerImportRow[], opts?: RequestOptions): Promise<CallerImportResponse> |
 | client.calls | create(params: OutboundCallParams, opts?: RequestOptions): Promise<OutboundCallResponse> |
 | client.calls | list(params: ListParams = {}, opts?: RequestOptions): Promise<Call[]> |
+| client.calls | listFlags(filters?: CallFlagFilters, opts?: RequestOptions): Promise<CallFlagPage> |
+| client.calls | markFlagsSeen(callId: string, opts?: RequestOptions): Promise<CallFlagsSeen> |
+| client.campaigns | recipients(id: string, page?: { limit?: number; recipient_cursor?: string }, opts?: RequestOptions): Promise<VoiceRecipientPage> |
 | client.calls | history(params: CallHistoryParams = {}, opts?: RequestOptions): Promise<CallHistoryPage> |
 | client.calls | read(callId: string, opts?: RequestOptions): Promise<CallRead> |
 | client.calls | recording(callId: string, opts?: RequestOptions): Promise<CallRecording> |

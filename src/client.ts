@@ -87,13 +87,15 @@ export class HttpClient {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
     body?: unknown,
-    query?: Record<string, string | number | boolean | undefined>,
+    query?: Record<string, string | number | boolean | readonly string[] | undefined>,
     reqOpts?: RequestOptions
   ): Promise<T> {
     const url = new URL(this.baseUrl + '/v1' + path);
     if (query) {
       for (const [k, v] of Object.entries(query)) {
-        if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+        if (Array.isArray(v)) {
+          for (const item of v) url.searchParams.append(k, item);
+        } else if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
       }
     }
 

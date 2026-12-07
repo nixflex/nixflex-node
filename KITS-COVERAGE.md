@@ -1,3 +1,14 @@
+## Call flags and recipient results · 7 December 2026
+
+| HTTP | Node | CLI | Python sync and async | MCP |
+|---|---|---|---|---|
+| GET /v1/calls/flags | calls.listFlags | calls flags list | calls.list_flags | list_flagged_calls |
+| POST /v1/calls/flags/seen | calls.markFlagsSeen | calls flags seen | calls.mark_flags_seen | mark_call_flags_seen with confirmation |
+| GET /v1/campaigns/{id}?include=recipients | campaigns.recipients | campaigns recipients | campaigns.recipients | Use HTTP for voice recipient pages |
+| DELETE /v1/phone-numbers/{phoneNumber}/callers/{callerNumber} | callers.delete | callers delete | callers.delete | delete_caller_context with confirmation |
+
+Supply the optional archive_id only for the matching retired export record. The CLI spelling is `--archive-id`. Read the [flag event contract](https://docs.nixflex.com/api-reference/call-flagged) before subscribing an agent.
+
 ## Live monitor and guarded agent updates · 30 November 2026
 
 | Inventory row | HTTP operation | Node SDK | CLI | Python sync and async | MCP |

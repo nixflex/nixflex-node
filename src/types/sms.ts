@@ -48,7 +48,8 @@ export interface SmsCampaignCreateResponse extends CampaignValidation, SmsCampai
 export interface SmsCampaignDetailParams {
   limit?: number; recipient_cursor?: string; message_cursor?: string;
 }
-export interface SmsCampaignRecipientRecord {
+import type { CampaignRecipientOutcome } from './calls.js';
+export interface SmsCampaignRecipientRecord extends CampaignRecipientOutcome {
   id: string; phone_number: string; status: string;
   variables?: Record<string, unknown>; rendered_message?: string | null;
   sent_at?: string | null; delivered_at?: string | null; error_message?: string | null;

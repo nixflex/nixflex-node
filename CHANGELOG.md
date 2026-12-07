@@ -1,3 +1,7 @@
+# 0.13.0 — 2026-12-07
+
+- Use calls.listFlags and calls.markFlagsSeen or the calls flags CLI. Read voice recipient outcomes with campaigns.recipients. Select one archived caller with archive_id. Recording reads can report `carrier_unconfirmed`. Campaign recipients blocked before dispatch show a final do-not-contact result.
+
 # 0.12.0 — 2026-12-06
 
 - Node and CLI support blocks on one business number or all numbers. List effective blocks with opaque cursors, see scope separately from STOP evidence and preview the exact sender before changing an owner entry.
